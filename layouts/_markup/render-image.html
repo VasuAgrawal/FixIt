@@ -7,6 +7,15 @@ A Markdown image has three components: the image description, the image destinat
   ------------  ------------------  ---------
   .Text            .Destination       .Title
 */ -}}
+{{- /*
+  Obsidian pastes images into a `static/` folder next to the note and links them as
+  `static/<file>`. The site lists each of those folders in `staticDir`, so Hugo serves
+  the file from the site root: rewrite the link to `/<file>` so it resolves from any page.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- if hasPrefix $dest "static/" -}}
+  {{- $dest = strings.TrimPrefix "static" $dest -}}
+{{- end -}}
 {{- $optim := slice
   (dict "Process" "resize 800x webp" "descriptor" "800w")
   (dict "Process" "resize 1200x webp" "descriptor" "1200w")
@@ -16,12 +25,12 @@ A Markdown image has three components: the image description, the image destinat
 {{- if .Title -}}
   {{- $linked := ne $lightgallery false -}}
   <figure>
-    {{- dict "Page" .Page "Src" .Destination "Alt" .PlainText "Title" .Title "Caption" .Text "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
+    {{- dict "Page" .Page "Src" $dest "Alt" .PlainText "Title" .Title "Caption" .Text "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
     <figcaption class="image-caption">
       {{- .Title | safeHTML -}}
     </figcaption>
   </figure>
 {{- else -}}
   {{- $linked := (eq $lightgallery "force") | or ($lightgallery | and (ne .Title "")) -}}
-  {{- dict "Page" .Page "Src" .Destination "Alt" .PlainText "Title" .Title "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
+  {{- dict "Page" .Page "Src" $dest "Alt" .PlainText "Title" .Title "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
 {{- end -}}
