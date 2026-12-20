@@ -5,14 +5,19 @@
 {{- $intersect := (slice .Page.Section .Page.Type) | intersect site.MainSections -}}
 {{- $onlyMainSection := cond $headingConfig.number.only_main_section ((gt (len $intersect) 0) | and (eq .Page.Kind "page")) true -}}
 {{- $ordered := $toc.ordered | and $headingConfig.number.enable | and $onlyMainSection -}}
-{{- $level := .Level -}}
+{{- /*
+  My posts use `#` for top-level sections, with the page title as the only real h1.
+  Shift every heading down one level (h1 -> h2, ..., h5 -> h6) and clamp at h6.
+  `toc.decrease_h1` isn't enough: it only bumps h1 to h2, merging `#` and `##`.
+*/ -}}
+{{- $level := add .Level 1 | math.Min 6 | int -}}
 {{- $maxMarkupLevel := cond $toc.decrease_h1 2 1 -}}
 
 {{- /* Disable ordered headings on home page */ -}}
 {{- if eq hugo.Context.MarkupScope "home" -}}
   {{- $ordered = false -}}
   {{- /* Decrease the level to match the correct HTML level */ -}}
-  {{- $level = add $level 1 -}}
+  {{- $level = add $level 1 | math.Min 6 | int -}}
   {{- $maxMarkupLevel = 3 -}}
 {{- end -}}
 
