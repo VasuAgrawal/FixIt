@@ -132,9 +132,9 @@
     }
   }
 
-  // Compact (non-fullscreen) profile keeps the smaller avatar.
+  // Compact (non-fullscreen) profile: big avatar on my home page.
   .home-profile:not([data-fullscreen]) .home-avatar img {
-    width: 6rem;
+    width: 18rem;
   }
 
   .summary {
