@@ -702,6 +702,8 @@ rss:
   Weight: 999
   Url: index.xml
   Title: RSS
+  # The site's own feed, not a profile elsewhere, so not rel=me.
+  Rel: alternate
   Newtab: true
   Icon:
     Class: fa-solid fa-rss

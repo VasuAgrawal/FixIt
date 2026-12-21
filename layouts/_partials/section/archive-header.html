@@ -9,7 +9,11 @@
     {{- with .Icon -}}
       {{- dict "Class" . | partial "plugin/icon.html" -}}
     {{- end -}}
-    <sup class="me-1">{{ len $pages }}</sup>
+    {{- /*
+      CSS draws the count from data-count, so the heading's text, which search
+      engines and screen readers read, is just the title.
+    */ -}}
+    <sup class="archive-count me-1" data-count="{{ len $pages }}" aria-hidden="true"></sup>
     {{- .Title }}
   </h1>
 </div>

@@ -42,6 +42,13 @@
         color: fi-var(global-font-secondary-color);
 
         @include link(false, false);
+
+        // At least 24 CSS px tall per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
+        a {
+          display: inline-flex;
+          align-items: center;
+          min-block-size: 1.5rem;
+        }
       }
 
       .post-info-md {
@@ -58,7 +65,7 @@
         > span {
           white-space: nowrap;
 
-          // At least 24x24 CSS px per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
+          // At least 24 CSS px tall per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
           a {
             display: inline-flex;
             align-items: center;
@@ -78,8 +85,14 @@
         align-self: center;
         margin-inline-start: auto;
 
-        a * {
-          vertical-align: text-bottom;
+        // At least 24x24 CSS px per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
+        a {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-inline-size: 1.5rem;
+          min-block-size: 1.5rem;
+          vertical-align: middle;
         }
 
         @include media('print') {

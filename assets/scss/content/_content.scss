@@ -424,7 +424,8 @@
         margin-inline-start: 0.25em;
       }
 
-      @include link(false, true);
+      // Underlined like links in running text (WCAG 2.2 SC 1.4.1 Use of Color).
+      @include link(false, true, underline);
     }
 
     sup[id^='fnref']:has(.footnote-ref) {

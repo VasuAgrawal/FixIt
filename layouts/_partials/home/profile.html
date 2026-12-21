@@ -40,11 +40,16 @@
         {{- with .Page -}}
           {{- $url = .RelPermalink -}}
         {{- end -}}
+        {{- /*
+          The avatar is this link's only content, so its alt text is the menu entry the link
+          goes to (WCAG 2.2 SC 2.4.4 Link Purpose (In Context)). Unlinked, it's the author's
+          name, or the site title.
+        */ -}}
         <a href="{{ $url }}"{{ with .Title | default .Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-          {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
+          {{- dict "Src" $avatar "Alt" (.Title | default .Name) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
         </a>
       {{- else -}}
-        {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
+        {{- dict "Src" $avatar "Alt" ($author.name | default $.Site.Title) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
       {{- end -}}
     </div>
   {{- end -}}

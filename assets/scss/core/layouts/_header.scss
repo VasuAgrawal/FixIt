@@ -383,7 +383,10 @@ header {
     padding: 0.375rem 0.75rem;
     border: 1px solid fi-var(global-border-color-light);
     background-color: fi-var(search-background-color);
-    color: fi-var(global-font-tertiary-color);
+    // Secondary text alone is 4.36:1 on the search background in light mode. Mixing in
+    // a fifth of the body text color gives 5.46:1 in light and 6.04:1 in dark (WCAG 2.2
+    // SC 1.4.3 Contrast (Minimum)).
+    color: color-mix(in srgb, fi-var(global-font-secondary-color) 80%, fi-var(global-font-color));
     white-space: nowrap;
     font-size: 0.875rem;
     transition: color 0.2s, border-color 0.2s;
