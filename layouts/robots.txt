@@ -4,14 +4,14 @@
   set, AI crawlers. It also disallowed /css/, /js/ and /images/, which stops
   search engines from rendering pages and indexing images, and its last
   `end` tag trimmed the newline before the Sitemap line.
+
+  Nothing is disallowed, so agents can also fetch each post's Markdown copy.
+  Search results stay clean in other ways: the Markdown copies name their HTML
+  page as canonical (static/_headers in the site), and the offline and link-guard
+  pages carry a noindex robots meta tag (base/head/index.html).
 */ -}}
 User-agent: *
 Allow: /
-# The Markdown copy of each page duplicates its HTML page.
-Disallow: /*.md$
-# Pages that are not content: the offline fallback and the external link guard.
-Disallow: /offline/
-Disallow: /link/
 
 # Content Signals (https://contentsignals.org/): search, AI answers, and AI training are all allowed.
 Content-Signal: search=yes, ai-input=yes, ai-train=yes

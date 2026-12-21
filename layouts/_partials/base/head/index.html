@@ -22,8 +22,23 @@
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage | and .Summary }}{{ .Summary | plainify }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}">
 
 {{- /* Robots meta tag: respect page-level robots frontmatter; default to index,follow with max-image-preview:large only when cover exists */ -}}
+{{- /*
+  The offline fallback and the external link guard are the home page in other
+  output formats, not content, so they stay out of search results. robots.txt
+  lets crawlers fetch them, which is how crawlers see this tag.
+*/ -}}
+{{- $utilityPage := false -}}
+{{- range slice "offline" "link" -}}
+  {{- with $.OutputFormats.Get . -}}
+    {{- if eq .RelPermalink $.RelPermalink -}}
+      {{- $utilityPage = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- if isset .Params "robots" -}}
   <meta name="robots" content="{{ .Params.robots }}">
+{{- else if $utilityPage -}}
+  <meta name="robots" content="noindex, follow">
 {{- else -}}
   {{- $hasCover := false -}}
   {{- if .IsHome -}}
