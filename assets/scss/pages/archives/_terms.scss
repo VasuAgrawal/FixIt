@@ -48,20 +48,22 @@
   }
 }
 
+// Titles wrap instead of being cut off, so long ones stay readable on phones.
 .archive-item {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  column-gap: 1rem;
   box-sizing: border-box;
   margin-block: 0.25rem;
   margin-inline: 1.5rem 0;
 }
 
 .archive-item-link {
-  min-width: 10%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   @include link(true, true);
 }
 
