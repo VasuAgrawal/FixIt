@@ -1,4 +1,11 @@
+{{- /*
+  Obsidian links pasted files as `static/<file>`, like images (see render-image.html),
+  and the site serves them from the root, so the link becomes `/<file>`.
+*/ -}}
 {{- $destination := .Destination -}}
+{{- if hasPrefix $destination "static/" -}}
+  {{- $destination = strings.TrimPrefix "static" $destination -}}
+{{- end -}}
 {{- with dict "Path" $destination | partial "function/resource.html" -}}
   {{- $destination = .RelPermalink -}}
 {{- end -}}
