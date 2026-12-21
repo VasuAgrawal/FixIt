@@ -60,16 +60,38 @@
       {{- partial "single/post-included-in.html" . -}}
     </div>
 
-    {{- /* Summary content */ -}}
+    {{- /*
+      Summary content: the front-matter `summary`, or the text above a
+      `<!--more-->` line, if the post has either. Otherwise the first `<p>` in the
+      rendered post with text of its own, so headings, code and image-only
+      paragraphs above it are skipped. Captioned images (`<figure>`) are left out
+      of the paragraph. Hugo's automatic summary takes whole blocks until it
+      reaches `summaryLength` (70 words by default), so a short opening paragraph
+      would pull in the heading and code after it. The match is any `<p>`,
+      including one inside a list item or blockquote that comes first. A post with
+      no such paragraph shows its description.
+    */ -}}
     <div class="content">
-      {{- if .Summary -}}
-        {{- $plainify := .Param "summary_plainify" | default false -}}
-        {{- with .Markup "home" -}}
-          {{- with .Render -}}
-            {{- $summary := dict "Content" .Summary.Text "Ruby" ($.Param "ruby") "Fraction" ($.Param "fraction") "Fontawesome" ($.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
-            {{- cond $plainify ($summary | plainify) $summary -}}
+      {{- $summaryHTML := "" -}}
+      {{- with .Markup "home" -}}
+        {{- with .Render -}}
+          {{- if ne .Summary.Type "auto" -}}
+            {{- $summaryHTML = .Summary.Text -}}
+          {{- else -}}
+            {{- range findRE `(?s)<p(?:\s[^>]*)?>.*?</p>` .Content -}}
+              {{- $paragraph := . | replaceRE `(?s)<figure.*?</figure>` "" -}}
+              {{- if $paragraph | plainify | strings.TrimSpace -}}
+                {{- $summaryHTML = $paragraph -}}
+                {{- break -}}
+              {{- end -}}
+            {{- end -}}
           {{- end -}}
         {{- end -}}
+      {{- end -}}
+      {{- with $summaryHTML -}}
+        {{- $plainify := $.Param "summary_plainify" | default false -}}
+        {{- $summary := dict "Content" . "Ruby" ($.Param "ruby") "Fraction" ($.Param "fraction") "Fontawesome" ($.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
+        {{- cond $plainify ($summary | plainify) $summary -}}
       {{- else -}}
         {{- .Description | safeHTML -}}
       {{- end -}}
