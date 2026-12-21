@@ -16,21 +16,66 @@ A Markdown image has three components: the image description, the image destinat
 {{- if hasPrefix $dest "static/" -}}
   {{- $dest = strings.TrimPrefix "static" $dest -}}
 {{- end -}}
-{{- $optim := slice
-  (dict "Process" "resize 800x webp" "descriptor" "800w")
-  (dict "Process" "resize 1200x webp" "descriptor" "1200w")
-  (dict "Process" "resize 1600x webp" "descriptor" "1600w")
--}}
+{{- /*
+  Responsive copies. When the image is a page resource or a global resource (the site
+  mounts its image folders as assets too), offer WebP copies at 480, 800, 1200 and
+  1600px wide, skipping any width the original doesn't exceed so nothing is upscaled.
+  An original under 1600px wide gets one more copy at its own width. GIF, SVG and AVIF
+  are left as they are (plugin/image.html skips them too). Needs params.image.optimise.
+*/ -}}
+{{- $url := urls.Parse $dest -}}
+{{- $src := $dest -}}
+{{- $resource := "" -}}
+{{- if not $url.Host -}}
+  {{- $path := strings.TrimPrefix "./" $url.Path -}}
+  {{- $resource = .Page.Resources.Get $path | default (resources.Get $path) -}}
+  {{- if $resource -}}
+    {{- $src = $path -}}
+  {{- end -}}
+{{- end -}}
+{{- $optim := slice -}}
+{{- $responsive := false -}}
+{{- if and site.Params.image.optimise $resource (eq $resource.ResourceType "image") (not (in (slice "gif" "svg" "avif") $resource.MediaType.SubType)) -}}
+  {{- $width := $resource.Width -}}
+  {{- range slice 480 800 1200 1600 -}}
+    {{- if lt . $width -}}
+      {{- $optim = $optim | append (dict "Process" (printf "resize %dx webp" .) "descriptor" (printf "%dw" .)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if le $width 1600 -}}
+    {{- $optim = $optim | append (dict "Process" (printf "resize %dx webp" $width) "descriptor" (printf "%dw" $width)) -}}
+  {{- end -}}
+  {{- $responsive = true -}}
+{{- end -}}
+{{- /*
+  `sizes` is the content column's width at each breakpoint, from the page-style mixin
+  (assets/scss/core/mixins/_page-style.scss and core/layouts/_page.scss).
+*/ -}}
+{{- $sizes := "" -}}
+{{- if $responsive -}}
+  {{- $sizes = index (dict
+    "narrow" "(min-width: 1440px) 800px, (min-width: 1200px) 56vw, (min-width: 960px) 52vw, (min-width: 680px) 80vw, 100vw"
+    "wide" "(min-width: 1440px) min(64vw, 1600px), (min-width: 1200px) 60vw, (min-width: 960px) 56vw, (min-width: 680px) 80vw, 100vw"
+    ) (.Page.Param "page_style" | default "")
+    | default "(min-width: 1440px) min(60vw, 1200px), (min-width: 1200px) 56vw, (min-width: 960px) 52vw, (min-width: 680px) 80vw, 100vw"
+  -}}
+{{- end -}}
+{{- /*
+  The first image is often the largest thing on screen, so it loads right away; the rest
+  load as they near the viewport.
+*/ -}}
+{{- $loading := cond (eq .Ordinal 0) "eager" "lazy" -}}
 {{- $lightgallery := .Page.Param "lightgallery" -}}
 {{- if .Title -}}
-  {{- $linked := ne $lightgallery false -}}
+  {{- $linked := ne $lightgallery false | or $responsive -}}
   <figure>
-    {{- dict "Page" .Page "Src" $dest "Alt" .PlainText "Title" .Title "Caption" .Text "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
+    {{- dict "Page" .Page "Src" $src "Alt" .PlainText "Title" .Title "Caption" .Text "Linked" $linked "Loading" $loading "Resources" .Page.Resources "OptimConfig" $optim "Sizes" $sizes | partial "plugin/image.html" -}}
     <figcaption class="image-caption">
       {{- .Title | safeHTML -}}
     </figcaption>
   </figure>
 {{- else -}}
-  {{- $linked := (eq $lightgallery "force") | or ($lightgallery | and (ne .Title "")) -}}
-  {{- dict "Page" .Page "Src" $dest "Alt" .PlainText "Title" .Title "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
+  {{- /* A reduced copy is shown, so link it to the full-size original. */ -}}
+  {{- $linked := (eq $lightgallery "force") | or ($lightgallery | and (ne .Title "")) | or $responsive -}}
+  {{- dict "Page" .Page "Src" $src "Alt" .PlainText "Title" .Title "Linked" $linked "Loading" $loading "Resources" .Page.Resources "OptimConfig" $optim "Sizes" $sizes | partial "plugin/image.html" -}}
 {{- end -}}

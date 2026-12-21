@@ -5,6 +5,8 @@
  */
 import { initColorScheme } from './color-scheme'
 import { initPlatform } from './platform'
+import { initSaveData } from './save-data'
 
 initColorScheme()
 initPlatform()
+initSaveData()

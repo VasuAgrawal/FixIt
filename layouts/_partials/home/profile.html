@@ -17,11 +17,16 @@
   {{- if $avatar -}}
     <div class="home-avatar">
       {{- $menus := $.Site.Menus.main | default slice -}}
+      {{- /*
+        My home avatar is 18rem wide (assets/scss/pages/home/_index.scss), so the copies
+        are 18rem at 1x, 2x and 3x.
+      */ -}}
       {{- $optim := slice
-        (dict "Process" "fill center 96x96 webp" "descriptor" "96w")
-        (dict "Process" "fill center 144x144 webp" "descriptor" "144w")
-        (dict "Process" "fill center 192x192 webp" "descriptor" "192w")
+        (dict "Process" "fill center 288x288 webp" "descriptor" "288w")
+        (dict "Process" "fill center 576x576 webp" "descriptor" "576w")
+        (dict "Process" "fill center 864x864 webp" "descriptor" "864w")
       -}}
+      {{- $avatarSizes := "18rem" -}}
       {{- $avatarMenuIndex := 0 -}}
       {{- if $profile.avatar_menu -}}
         {{- range $index, $menu := $menus -}}
@@ -36,10 +41,10 @@
           {{- $url = .RelPermalink -}}
         {{- end -}}
         <a href="{{ $url }}"{{ with .Title | default .Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-          {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Watermark" false | partial "plugin/image.html" -}}
+          {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
         </a>
       {{- else -}}
-        {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Watermark" false | partial "plugin/image.html" -}}
+        {{- dict "Src" $avatar "Alt" "Home avatar" "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
       {{- end -}}
     </div>
   {{- end -}}
