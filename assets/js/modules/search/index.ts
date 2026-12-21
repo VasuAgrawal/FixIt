@@ -19,6 +19,7 @@ export class SearchModule implements SearchService {
   #openDialog: (() => void) | undefined
   #closeDialog: (() => void) | undefined
   #initialized = false
+  #ready: Promise<void> | undefined
   #core: CoreService
 
   constructor(core: CoreService) {
@@ -188,9 +189,6 @@ export class SearchModule implements SearchService {
       e.stopPropagation()
     })
 
-    // Close button
-    document.querySelector('.search-close-btn')?.addEventListener('click', () => this.#closeDialog?.())
-
     // Preload pagefind on first focus
     if (searchConfig.type === 'pagefind' && this.#engine.preload) {
       const container = document.querySelector('.search-autocomplete')
@@ -200,6 +198,22 @@ export class SearchModule implements SearchService {
         })
       }, { once: true })
     }
+  }
+
+  /**
+   * Load the libraries listed in `search.scripts` (if any) and set up autocomplete,
+   * once. With scripts, this runs when search first opens, or earlier when the
+   * pointer or focus reaches a search button. Without, it runs at init.
+   */
+  #prepare(): Promise<void> {
+    this.#ready ??= Promise.all((this.#core.config.search?.scripts ?? []).map(loadScript))
+      .then(() => this.#initAutosearch())
+      .catch((error: Error) => {
+        // Let the next open try again, e.g. once the connection is back.
+        this.#ready = undefined
+        console.error(error)
+      })
+    return this.#ready
   }
 
   /** Initialize the search dialog open/close lifecycle using native <dialog>. */
@@ -217,7 +231,7 @@ export class SearchModule implements SearchService {
 
     const open = () => {
       dialog.showModal()
-      focusInput()
+      this.#prepare().then(focusInput)
     }
 
     const close = () => {
@@ -241,6 +255,14 @@ export class SearchModule implements SearchService {
       this.#core.closeMaskOverlay('menu-mobile')
       open()
     })
+    for (const trigger of document.querySelectorAll('.search-trigger')) {
+      for (const type of ['pointerenter', 'focus']) {
+        trigger.addEventListener(type, () => this.#prepare(), { once: true })
+      }
+    }
+
+    // Close button
+    document.querySelector('.search-close-btn')?.addEventListener('click', close)
 
     // Reset autocomplete state when dialog closes (Escape, backdrop click, etc.)
     dialog.addEventListener('close', resetAutocomplete)
@@ -276,12 +298,29 @@ export class SearchModule implements SearchService {
       this.#engine = this.#createEngine(searchConfig.type, searchConfig)
     }
 
-    // Initialize dialog and autocomplete once
+    // Initialize dialog and autocomplete once. With `search.scripts`, autocomplete
+    // waits until search first opens (see #prepare).
     if (!this.#initialized) {
       this.#initialized = true
-      this.#initAutosearch()
+      if (!searchConfig.scripts?.length)
+        this.#prepare()
       this.#initDialog()
       this.#initKeyboardShortcuts()
     }
   }
+}
+
+/** Add a script to the page and resolve once it has run. */
+function loadScript({ src, integrity }: { src: string, integrity?: string }): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = src
+    if (integrity) {
+      script.integrity = integrity
+      script.crossOrigin = 'anonymous'
+    }
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error(`[FixIt] Failed to load ${src}`))
+    document.head.append(script)
+  })
 }

@@ -30,7 +30,10 @@
 {{- if .Site.Params.search | and .Site.Params.search.enable -}}
   {{- $search := .Site.Params.search -}}
   {{- $source := $cdn.autocompleteJS | default "lib/autocomplete-js/index.production.js" -}}
-  {{- dict "Source" $source "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
+  {{- $autocompleteScript := dict "Source" $source "Fingerprint" $fingerprint "Defer" true -}}
+  {{- if ne $search.type "fuse" -}}
+    {{- $autocompleteScript | dict "Page" . "Data" | partial "store/script.html" -}}
+  {{- end -}}
   {{- $placeholder := $search.placeholder | default (T "assets.searchPlaceholder") -}}
   {{- $config = dict "maxResultLength" $search.max_result_length "snippetLength" $search.snippet_length "highlightTag" $search.highlight_tag "noResultsFound" (T "assets.noResultsFound") "placeholder" $placeholder "clearText" (T "assets.clear") | dict "search" | merge $config -}}
   {{- if eq $search.type "algolia" -}}
@@ -41,7 +44,22 @@
     {{- with .Site.Home.OutputFormats.Get "search" -}}
       {{- $config = dict "type" "fuse" "fuseIndexURL" .RelPermalink | dict "search" | merge $config -}}
     {{- end -}}
-    {{- dict "Source" "js/lib/fuse.ts" "Build" true "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
+    {{- /*
+      Fuse search loads its two libraries the first time search opens, not with every
+      page: the search module gets their URLs instead of script tags.
+    */ -}}
+    {{- $lazyScripts := slice -}}
+    {{- range $entry := slice $autocompleteScript (dict "Source" "js/lib/fuse.ts" "Build" true "Fingerprint" $fingerprint) -}}
+      {{- $script := dict "src" $entry.Source -}}
+      {{- if not (urls.Parse $entry.Source).Host -}}
+        {{- with resources.Get $entry.Source -}}
+          {{- $resource := dict "Resource" . "Build" $entry.Build "Fingerprint" $entry.Fingerprint | partial "function/js-build.html" -}}
+          {{- $script = dict "src" $resource.RelPermalink "integrity" $resource.Data.Integrity -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $lazyScripts = $lazyScripts | append $script -}}
+    {{- end -}}
+    {{- $config = dict "scripts" $lazyScripts | dict "search" | merge $config -}}
     {{- $config = dict "isCaseSensitive" $search.fuse.is_case_sensitive "minMatchCharLength" $search.fuse.min_match_char_length "findAllMatches" $search.fuse.find_all_matches "location" $search.fuse.location "threshold" $search.fuse.threshold "distance" $search.fuse.distance "ignoreLocation" $search.fuse.ignore_location "useExtendedSearch" $search.fuse.use_extended_search "ignoreFieldNorm" $search.fuse.ignore_field_norm | dict "search" | merge $config -}}
   {{- else if eq $search.type "pagefind" -}}
     {{- $config = dict "type" "pagefind" | dict "search" | merge $config -}}

@@ -37,6 +37,8 @@ export interface SearchConfig {
   useExtendedSearch?: boolean
   ignoreFieldNorm?: boolean
   fuseIndexURL?: string
+  /** Libraries to load the first time search opens, in place of script tags on every page. */
+  scripts?: { src: string, integrity?: string }[]
   algoliaAppID?: string
   algoliaSearchKey?: string
   algoliaIndex?: string
