@@ -218,6 +218,42 @@
   }
   </script>
 
+  {{- /*
+    Person: the author, tied to their profiles elsewhere (params.social) through
+    sameAs, so search engines can connect the site to the same person on GitHub,
+    LinkedIn, Google Scholar and so on.
+  */ -}}
+  {{- with .Site.Params.author.name -}}
+    {{- $sameAs := slice -}}
+    {{- range $key, $_ := site.Params.social -}}
+      {{- if not (in (slice "email" "rss") (lower $key)) -}}
+        {{- $social := partial "function/get-social-entry.html" $key -}}
+        {{- with $social.Url -}}
+          {{- $sameAs = $sameAs | append . -}}
+        {{- else -}}
+          {{- with $social.Id -}}
+            {{- $template := $social.Template | default "%v" -}}
+            {{- with $social.Prefix -}}
+              {{- $template = . | strings.TrimSuffix "/" | printf "%v/%%v" -}}
+            {{- end -}}
+            {{- $sameAs = $sameAs | append (printf (string $template) .) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "Person",
+      "name": {{ . }},
+      "url": {{ $.Site.Params.author.link | default $.Site.Home.Permalink }}
+      {{- with $sameAs -}},
+      "sameAs": {{ . }}
+      {{- end }}
+    }
+    </script>
+  {{- end -}}
+
 {{- /* Page (Article) Structured Data */ -}}
 {{- else if .IsPage -}}
   {{- $authorName := .Site.Params.author.name | default (T "single.author") -}}
