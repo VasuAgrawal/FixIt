@@ -1,0 +1,40 @@
+{{- /*
+  Point a post's links to other notes (see get-note-page.html) at those notes'
+  Markdown copies, by full URL, and turn a heading's text into its id. A note with
+  no Markdown copy, like a publication, gets its page's URL. page.md uses this for
+  each post's Markdown copy, where a relative `other-post.md` leads nowhere. A link
+  that doesn't match exactly one page stays as written, and render-link.html warns
+  about it during the build.
+
+  This matches the source text, not parsed Markdown, so a link inside a code span
+  or code block is rewritten too if it names a real note.
+
+  @param {Page} .Page - The page the source belongs to
+  @param {String} .Content - The page's Markdown source
+  @return {String} The source, with those links rewritten
+*/ -}}
+{{- $page := .Page -}}
+{{- $content := .Content -}}
+{{- /*
+  A link destination ending in .md, with an optional #fragment, bare or in angle
+  brackets: `](other-post.md#Setup%20(Windows))`, `](<other post.md>)` or
+  `](other-post.md "title")`. The match takes in the character after the
+  destination, so that replacing `](a.md)` leaves `](a.md#heading)` alone.
+*/ -}}
+{{- range $link := findRESubmatch `\]\((<[^>\n]+\.md(?:#[^>\n]*)?>|(?:[^()\s<]|\([^()\s]*\))+\.md(?:#(?:[^()\s]|\([^()\s]*\))*)?)([)\s])` $content -}}
+  {{- $url := index $link 1 | strings.TrimPrefix "<" | strings.TrimSuffix ">" | urls.Parse -}}
+  {{- if or $url.Scheme $url.Host -}}
+    {{- continue -}}
+  {{- end -}}
+  {{- with partial "function/get-note-page.html" (dict "Page" $page "Path" $url.Path) -}}
+    {{- $destination := .Permalink -}}
+    {{- with .OutputFormats.Get "markdown" -}}
+      {{- $destination = .Permalink -}}
+    {{- end -}}
+    {{- with $url.Fragment -}}
+      {{- $destination = printf "%s#%s" $destination (anchorize .) -}}
+    {{- end -}}
+    {{- $content = replace $content (index $link 0) (printf "](%s%s" $destination (index $link 2)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $content -}}

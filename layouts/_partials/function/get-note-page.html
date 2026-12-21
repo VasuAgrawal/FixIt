@@ -1,0 +1,20 @@
+{{- /*
+  Find the page that an Obsidian link to another note points at. Obsidian links a
+  note by its path, like `../travel/a-trip.md`, or by its bare file name when that's
+  unique, like `other-post.md`.
+
+  @param {Page} .Page - The page the link is in
+  @param {String} .Path - The link's path, without its #fragment
+  @return {Page|Boolean} The one page the link matches, or false
+*/ -}}
+{{- $target := false -}}
+{{- with .Page.GetPage .Path -}}
+  {{- $target = . -}}
+{{- end -}}
+{{- if and (not $target) (not (strings.Contains .Path "/")) -}}
+  {{- $matches := where site.RegularPages "File.LogicalName" .Path -}}
+  {{- if eq (len $matches) 1 -}}
+    {{- $target = index $matches 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $target -}}

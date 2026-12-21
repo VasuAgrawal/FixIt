@@ -7,28 +7,24 @@
   {{- $destination = strings.TrimPrefix "static" $destination -}}
 {{- end -}}
 {{- /*
-  Obsidian links another note by its path, like `../travel/a-trip.md`, or by its
-  bare file name when that's unique, like `other-post.md#a-heading`. Link to that
-  page's URL instead, keeping the heading anchor, and warn during the build when
-  the link doesn't match exactly one page.
+  A link to another note's .md file goes to that note's page instead (see
+  function/get-note-page.html). Obsidian writes a heading as its text, like
+  `other-post.md#A%20heading`, so turn that into the heading's id. Warn during the
+  build when the link doesn't match exactly one page.
 */ -}}
 {{- $url := urls.Parse $destination -}}
 {{- if and (not $url.Scheme) (not $url.Host) (strings.HasSuffix $url.Path ".md") -}}
-  {{- $target := .Page.GetPage $url.Path -}}
-  {{- if and (not $target) (not (strings.Contains $url.Path "/")) -}}
-    {{- $matches := where site.RegularPages "File.LogicalName" $url.Path -}}
-    {{- if eq (len $matches) 1 -}}
-      {{- $target = index $matches 0 -}}
-    {{- end -}}
-  {{- end -}}
-  {{- with $target -}}
+  {{- with partial "function/get-note-page.html" (dict "Page" .Page "Path" $url.Path) -}}
     {{- $destination = .RelPermalink -}}
     {{- with $url.Fragment -}}
-      {{- $destination = printf "%s#%s" $destination . -}}
+      {{- $destination = printf "%s#%s" $destination (anchorize .) -}}
     {{- end -}}
   {{- else -}}
     {{- warnf "%s links %q, which doesn't match exactly one page" .Page.File.Path .Destination -}}
   {{- end -}}
+{{- else if hasPrefix $destination "#" -}}
+  {{- /* A heading in the same note, which Obsidian also writes as its text */ -}}
+  {{- $destination = printf "#%s" (anchorize $url.Fragment) -}}
 {{- end -}}
 {{- with dict "Path" $destination | partial "function/resource.html" -}}
   {{- $destination = .RelPermalink -}}

@@ -4,7 +4,8 @@
 {{ if .Params.password -}}
   _**{{ T "single.encryptedAbstract" }}**_
 {{- else -}}
-  {{ .RawContent | replaceRE "\n?{{% fixit-encryptor .+ %}}((\n|.)*){{% /fixit-encryptor %}}\n?" "" }}
+  {{- $content := .RawContent | replaceRE "\n?{{% fixit-encryptor .+ %}}((\n|.)*){{% /fixit-encryptor %}}\n?" "" -}}
+  {{ partial "function/markdown-note-links.html" (dict "Page" . "Content" $content) }}
 {{- end }}
 
 ---
