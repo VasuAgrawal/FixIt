@@ -10,7 +10,7 @@
 
 > {{ .Site.Params.description }}
 
-Links ending in `index.md` go to a post's Markdown source. The post's page is the same address without `index.md`. When you quote or summarize a post, please credit it by title and link that page. [llms-full.txt]({{ "llms-full.txt" | absURL }}) has every post's Markdown in one file.
+Links ending in `index.md` go to a post's Markdown source. The post's page is the same address without `index.md`. When you quote or summarize a post, please credit it by title and link that page.
 {{- range site.Menus.main }}
   {{- if .Params.draft }}{{ continue }}{{ end }}
   {{- $menuName := .Name }}

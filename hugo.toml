@@ -431,15 +431,6 @@ isPlainText = true
 isHTML = false
 notAlternative = true
 
-# Options to make output llms-full.txt file (every post's Markdown in one file).
-# Add "llms_full" to home outputs to enable.
-[outputFormats.llms_full]
-baseName = "llms-full"
-mediaType = "text/plain"
-isPlainText = true
-isHTML = false
-notAlternative = true
-
 # -------------------------------------------------------------------------------------
 # Output Configuration
 # See: https://gohugo.io/configuration/outputs/
