@@ -58,6 +58,13 @@
         > span {
           white-space: nowrap;
 
+          // At least 24x24 CSS px per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
+          a {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 1.5rem;
+          }
+
           .separator {
             display: inline-block;
             margin-inline-start: 0.5rem;

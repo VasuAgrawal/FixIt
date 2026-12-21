@@ -66,13 +66,15 @@
 /* Operator */ .chroma .o { color:#cf222e }
 /* OperatorWord */ .chroma .ow { color:#cf222e }
 /* Punctuation */ .chroma .p { color:$code-color }
-/* Comment */ .chroma .c { color:#6e7781 }
-/* CommentHashbang */ .chroma .ch { color:#6e7781 }
-/* CommentMultiline */ .chroma .cm { color:#6e7781 }
-/* CommentSingle */ .chroma .c1 { color:#6e7781 }
-/* CommentSpecial */ .chroma .cs { color:#6e7781 }
+// Comment colors changed from the github style's #6e7781 so comments reach 4.5:1 on the
+// code background (WCAG 2.2 SC 1.4.3 Contrast (Minimum)). Keep this after regenerating.
+/* Comment */ .chroma .c { color:#59636e }
+/* CommentHashbang */ .chroma .ch { color:#59636e }
+/* CommentMultiline */ .chroma .cm { color:#59636e }
+/* CommentSingle */ .chroma .c1 { color:#59636e }
+/* CommentSpecial */ .chroma .cs { color:#59636e }
 /* CommentPreproc */ .chroma .cp { color:#0550ae }
-/* CommentPreprocFile */ .chroma .cpf { color:#6e7781 }
+/* CommentPreprocFile */ .chroma .cpf { color:#59636e }
 /* Generic */ .chroma .g { color:$code-color }
 /* GenericDeleted */ .chroma .gd { color:#82071e }
 /* GenericEmph */ .chroma .ge { color:$code-color; font-style:italic }

@@ -99,6 +99,19 @@
         opacity: 0.6;
       }
 
+      // The button fills the header and looks like plain header text.
+      .sort-button {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+      }
+
       &.sort-asc::after,
       &.sort-desc::after {
         opacity: 1;

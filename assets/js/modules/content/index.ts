@@ -72,9 +72,32 @@ export class ContentModule implements ContentService {
       if ($details.dataset.init)
         return
       $details.dataset.init = 'true'
-      const $summary = $details.querySelector<HTMLElement>('.details-summary')!
-      $summary?.addEventListener('click', () => {
+      const $summary = $details.querySelector<HTMLElement>(':scope > .details-summary')
+      if (!$summary)
+        return
+      // The summary works as a button from the keyboard and tells screen readers
+      // whether it is open (WCAG 2.2 SC 2.1.1 Keyboard, SC 4.1.2 Name, Role, Value).
+      // A summary with its own control inside, like the collection sort toggle,
+      // can't also be a button, so it keeps mouse-only toggling.
+      const isToggle = !$summary.querySelector('a, button, input, select, textarea')
+      const syncExpanded = () => {
+        if (isToggle)
+          $summary.setAttribute('aria-expanded', String($details.classList.contains('open')))
+      }
+      if (isToggle) {
+        $summary.setAttribute('role', 'button')
+        $summary.tabIndex = 0
+        $summary.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ')
+            return
+          event.preventDefault()
+          $summary.click()
+        })
+      }
+      syncExpanded()
+      $summary.addEventListener('click', () => {
         $details.classList.toggle('open')
+        syncExpanded()
       }, false)
     })
   }

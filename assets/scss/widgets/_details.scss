@@ -30,6 +30,16 @@
     transition: height 0.5s ease-out;
   }
 
+  // While a section is closed, its links are out of the Tab order, so focus can't
+  // land on a link nobody can see (WCAG 2.2 SC 2.4.3 Focus Order, SC 2.4.7 Focus
+  // Visible). The rule waits for initDetails to make the summary a keyboard toggle
+  // (aria-expanded); without one, hiding the links would leave keyboard users no
+  // way to reach them. Visibility flips once the 0.5s closing animation ends.
+  &:not(.open) > .details-summary[aria-expanded] + .details-content {
+    visibility: hidden;
+    transition: height 0.5s ease-out, visibility 0s 0.5s;
+  }
+
   &.open {
     > .details-summary {
       transition: border-radius 0s;

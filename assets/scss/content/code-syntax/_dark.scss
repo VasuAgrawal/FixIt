@@ -66,13 +66,15 @@
 /* Operator */ .chroma .o { color:#f47067 }
 /* OperatorWord */ .chroma .ow { color:#f47067 }
 /* Punctuation */ .chroma .p { color:$code-color-dark }
-/* Comment */ .chroma .c { color:#768390 }
-/* CommentHashbang */ .chroma .ch { color:#768390 }
-/* CommentMultiline */ .chroma .cm { color:#768390 }
-/* CommentSingle */ .chroma .c1 { color:#768390 }
-/* CommentSpecial */ .chroma .cs { color:#768390 }
+// Comment colors changed from the github-dark style's #768390 so comments reach 4.5:1 on the
+// code background (WCAG 2.2 SC 1.4.3 Contrast (Minimum)). Keep this after regenerating.
+/* Comment */ .chroma .c { color:#9aa5b1 }
+/* CommentHashbang */ .chroma .ch { color:#9aa5b1 }
+/* CommentMultiline */ .chroma .cm { color:#9aa5b1 }
+/* CommentSingle */ .chroma .c1 { color:#9aa5b1 }
+/* CommentSpecial */ .chroma .cs { color:#9aa5b1 }
 /* CommentPreproc */ .chroma .cp { color:#6cb6ff }
-/* CommentPreprocFile */ .chroma .cpf { color:#768390 }
+/* CommentPreprocFile */ .chroma .cpf { color:#9aa5b1 }
 /* Generic */ .chroma .g { color:$code-color-dark }
 /* GenericDeleted */ .chroma .gd { color:#ffd8d3 }
 /* GenericEmph */ .chroma .ge { color:$code-color-dark; font-style:italic }

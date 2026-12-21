@@ -78,10 +78,17 @@ function sortTable(table: HTMLTableElement, colIndex: number, direction: SortDir
 function updateSortIndicators(table: HTMLTableElement, colIndex: number, direction: SortDirection) {
   table.querySelectorAll('th').forEach((th, i) => {
     th.classList.remove('sort-asc', 'sort-desc')
-    if (i === colIndex && direction) {
+    const sorted = i === colIndex && direction
+    if (sorted) {
       th.classList.add(direction === 'asc'
         ? 'sort-asc'
         : 'sort-desc')
+    }
+    // Only one column is sorted at a time; reset the others for screen readers.
+    if (th.classList.contains('sort-header')) {
+      th.setAttribute('aria-sort', sorted
+        ? (direction === 'asc' ? 'ascending' : 'descending')
+        : 'none')
     }
   })
 }
@@ -102,10 +109,16 @@ function initSortableTable(table: HTMLTableElement) {
 
   const headers = table.querySelectorAll('thead th')
   headers.forEach((th, index) => {
+    // The header keeps its columnheader role and carries aria-sort; a button inside
+    // it takes the clicks and keyboard focus. aria-sort is not allowed on a button,
+    // so role="button" on the th itself is invalid (WAI-ARIA 1.2, aria-sort).
     th.classList.add('sort-header')
-    th.setAttribute('role', 'button')
-    th.setAttribute('tabindex', '0')
     th.setAttribute('aria-sort', 'none')
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'sort-button'
+    button.append(...Array.from(th.childNodes))
+    th.append(button)
 
     const handleClick = () => {
       const currentDir = (table.dataset.sortDir === 'asc' && table.dataset.sortCol === String(index))
@@ -119,27 +132,19 @@ function initSortableTable(table: HTMLTableElement) {
       if (newDir) {
         table.dataset.sortCol = String(index)
         table.dataset.sortDir = newDir
-        th.setAttribute('aria-sort', newDir === 'asc'
-          ? 'ascending'
-          : 'descending')
       }
       else {
         delete table.dataset.sortCol
         delete table.dataset.sortDir
-        th.setAttribute('aria-sort', 'none')
       }
 
       sortTable(table, index, newDir)
+      // Also sets aria-sort on every header.
       updateSortIndicators(table, index, newDir)
     }
 
-    th.addEventListener('click', handleClick, false)
-    th.addEventListener('keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') {
-        e.preventDefault()
-        handleClick()
-      }
-    }, false)
+    // A native button already handles Enter and Space.
+    button.addEventListener('click', handleClick, false)
   })
 }
 

@@ -254,9 +254,12 @@
       @include bold-dark;
     }
 
-    @include link(false, false);
+    // Underline links in running text so they don't rely on color alone
+    // (WCAG 2.2 SC 1.4.1 Use of Color).
+    @include link(false, false, underline);
 
     a {
+      text-underline-offset: 0.15em;
       white-space: normal;
       overflow-wrap: break-word;
 
