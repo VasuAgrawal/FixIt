@@ -137,6 +137,13 @@
     width: 18rem;
   }
 
+  // Compact profile: the space between the social icons and the first post
+  // matches the space between the subtitle and the icons. Both are 30px as
+  // drawn, which is more than the padding adds up to.
+  .home-profile:not([data-fullscreen]) {
+    padding-bottom: 0.875rem;
+  }
+
   .summary {
     box-sizing: border-box;
     padding: 0.75rem 1rem;
