@@ -59,11 +59,12 @@
             {{- dict "Date" . | T "single.updatedOnDate" -}}&nbsp;
             {{- if $gitRepo -}}
               {{- with $.GitInfo -}}
-                {{- $title := printf "%v&#10%v&#10Commit: %v [%v]&#10Author: %v<%v>&#10Date: %v" .Subject .Body .Hash .AbbreviatedHash .AuthorName .AuthorEmail (.AuthorDate | dateFormat "2006-01-02 15:04:05") -}}
-                {{- if ne .AuthorDate .CommitDate -}}
-                  {{- $title = printf "%s&#10Commit Date: %v" $title (.CommitDate | dateFormat "2006-01-02 15:04:05") -}}
-                {{- end -}}
-                <a class="git-hash" href="{{ printf `%v/commit/%v` $gitRepo .Hash }}" rel="external nofollow noopener noreferrer" target="_blank" title="{{ $title | safeHTML }}">
+                {{- /*
+                  The tooltip is the commit subject alone. The full message, author and dates are
+                  on the commit page the link opens, and leaving them out keeps the author's email
+                  address out of each post's HTML.
+                */ -}}
+                <a class="git-hash" href="{{ printf `%v/commit/%v` $gitRepo .Hash }}" rel="external nofollow noopener noreferrer" target="_blank" title="{{ .Subject }}">
                   {{- dict "Class" "fa-solid fa-hashtag" | partial "plugin/icon.html" -}}
                   {{- .AbbreviatedHash -}}
                 </a>
