@@ -164,6 +164,9 @@ toggleSortOrder = "Toggle sort order"
 # === Assets ===
 
 # === Share ===
+[shareByEmail]
+other = "Share by email"
+
 [shareOn]
 other = "Share on"
 # === Share ===

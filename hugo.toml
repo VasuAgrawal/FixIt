@@ -1084,6 +1084,8 @@ Evernote = false
 Skype = false
 Trello = false
 Mix = false
+Bluesky = false
+Email = false
 
 # Comment configuration.
 [params.comment]

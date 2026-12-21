@@ -120,12 +120,6 @@
   {{- dict "Source" "js/lib/lightgallery.ts" "Build" true "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
 {{- end -}}
 
-{{- /* Sharer.js */ -}}
-{{- if .Store.Get "hasSharer" -}}
-  {{- $source := $cdn.sharerJS | default "lib/sharer/sharer.min.js" -}}
-  {{- dict "Source" $source "Fingerprint" $fingerprint "Async" true "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
-{{- end -}}
-
 {{- /* TypeIt */ -}}
 {{- if .Store.Get "hasTypeIt" -}}
   {{- $typeit := partial "function/camel-case-keys.html" .Site.Params.typeit -}}

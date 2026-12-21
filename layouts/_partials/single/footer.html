@@ -116,7 +116,17 @@
     </section>
     <section class="post-actions print-hidden">
       {{- $relLangURL := relLangURL "" -}}
-      <span><a href="javascript:void(0);" onclick="window.history.back();">{{ T "single.back" }}</a></span>
+      {{- /*
+        Back goes back in history when there is any; otherwise, and for crawlers, the
+        link leads to the post's section.
+      */ -}}
+      {{- $backURL := $relLangURL -}}
+      {{- with .Parent -}}
+        {{- if not .IsHome -}}
+          {{- $backURL = .RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+      <span><a href="{{ $backURL }}" onclick="if (history.length > 1) { history.back(); return false; }">{{ T "single.back" }}</a></span>
       <span class="separator" aria-hidden="true"></span>
       <span><a href="{{ $relLangURL }}">{{ T "single.home" }}</a></span>
     </section>

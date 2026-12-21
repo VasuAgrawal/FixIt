@@ -1,7 +1,10 @@
 {{- /*
   Social share buttons renderer.
   - Reads share switches from merged theme/page params.
-  - Outputs provider-specific sharer attributes for supported platforms.
+  - Each button is a plain link to the provider's share URL, so it works without
+    JavaScript and crawlers see a real href rather than `javascript:void(0)`.
+    rel="nofollow" keeps crawlers from following them to the share forms.
+  - Query values are percent-encoded by Hugo's contextual escaping.
   @param {Object} .Page - Current page context
 */ -}}
 
@@ -12,6 +15,8 @@
 {{- end -}}
 
 {{- $title := cond (.Param "capitalize_titles") (title .Title) .Title -}}
+{{- $url := .Permalink -}}
+{{- $text := printf "%s %s" $title $url -}}
 {{- $cover := dict "Page" . "Preview" true "Build" true | partial "function/get-cover.html" -}}
 {{- $twitterVia := "" -}}
 {{- with .Site.Params.social.twitter -}}
@@ -21,212 +26,192 @@
     {{- $twitterVia = . -}}
   {{- end -}}
 {{- end -}}
+{{- $rel := `target="_blank" rel="nofollow noopener noreferrer"` | safeHTMLAttr -}}
 {{- /* 001: Twitter */ -}}
 {{- if $share.Twitter -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} X" data-sharer="twitter" data-url="{{ .Permalink }}" data-title="{{ $title }}"{{ with $twitterVia }} data-via="{{ . }}"{{ end }}{{ with .Params.tags }} data-hashtags="{{ delimit . `,` }}"{{ end }}>
+  <a href="https://x.com/intent/tweet?text={{ $title }}&amp;url={{ $url }}{{ with $twitterVia }}&amp;via={{ strings.TrimPrefix `@` . }}{{ end }}{{ with .Params.tags }}&amp;hashtags={{ delimit . `,` }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} X">
     {{- dict "Class" "fa-brands fa-x-twitter" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 002: Facebook */ -}}
 {{- if $share.Facebook -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Facebook" data-sharer="facebook" data-url="{{ .Permalink }}"{{ with .Params.tags }} data-hashtag="{{ index . 0 }}"{{ end }}>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Facebook">
     {{- dict "Class" "fa-brands fa-facebook-square" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 003: Linkedin */ -}}
 {{- if $share.Linkedin -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Linkedin" data-sharer="linkedin" data-url="{{ .Permalink }}">
+  <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Linkedin">
     {{- dict "Class" "fa-brands fa-linkedin" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 004: WhatsApp */ -}}
 {{- if $share.Whatsapp -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} WhatsApp" data-sharer="whatsapp" data-url="{{ .Permalink }}" data-title="{{ $title }}" data-web>
+  <a href="https://wa.me/?text={{ $text }}" {{ $rel }} title="{{ T `shareOn` }} WhatsApp">
     {{- dict "Class" "fa-brands fa-whatsapp" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 005: Viber */ -}}
 {{- if $share.Viber -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Viber" data-sharer="viber" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="viber://forward?text={{ $text }}" rel="nofollow" title="{{ T `shareOn` }} Viber">
     {{- dict "Class" "fa-brands fa-viber" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 006: Pinterest */ -}}
 {{- if $share.Pinterest -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Pinterest" data-sharer="pinterest" data-url="{{ .Permalink }}"{{ with .Description }} data-description="{{ . }}"{{ end }}{{ with $cover.URL }} data-image="{{ . }}"{{ end }}>
+  <a href="https://www.pinterest.com/pin/create/button/?url={{ $url }}{{ with $cover.URL }}&amp;media={{ absURL . }}{{ end }}{{ with .Description }}&amp;description={{ . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Pinterest">
     {{- dict "Class" "fa-brands fa-pinterest" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 007: Tumblr */ -}}
 {{- if $share.Tumblr -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Tumblr" data-sharer="tumblr" data-url="{{ .Permalink }}" data-title="{{ $title }}"{{ with .Description }} data-caption="{{ . }}"{{ end }}{{ with .Params.tags }} data-tags="{{ delimit . `,` }}"{{ end }}>
+  <a href="https://www.tumblr.com/widgets/share/tool?posttype=link&amp;canonicalUrl={{ $url }}&amp;content={{ $url }}&amp;title={{ $title }}{{ with .Description }}&amp;caption={{ . }}{{ end }}{{ with .Params.tags }}&amp;tags={{ delimit . `,` }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Tumblr">
     {{- dict "Class" "fa-brands fa-tumblr" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 008: Hacker News */ -}}
 {{- if $share.Hackernews -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Hacker News" data-sharer="hackernews" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://news.ycombinator.com/submitlink?u={{ $url }}&amp;t={{ $title }}" {{ $rel }} title="{{ T `shareOn` }} Hacker News">
     {{- dict "Class" "fa-brands fa-hacker-news" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 009: Reddit */ -}}
 {{- if $share.Reddit -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Reddit" data-sharer="reddit" data-url="{{ .Permalink }}">
+  <a href="https://www.reddit.com/submit?url={{ $url }}&amp;title={{ $title }}" {{ $rel }} title="{{ T `shareOn` }} Reddit">
     {{- dict "Class" "fa-brands fa-reddit" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 010: VK */ -}}
 {{- if $share.VK -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} VK" data-sharer="vk" data-url="{{ .Permalink }}" data-title="{{ $title }}"{{ with .Description }} data-caption="{{ . }}"{{ end }}{{ with $cover.URL }} data-image="{{ . }}"{{ end }}>
+  <a href="https://vk.com/share.php?url={{ $url }}&amp;title={{ $title }}{{ with .Description }}&amp;description={{ . }}{{ end }}{{ with $cover.URL }}&amp;image={{ absURL . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} VK">
     {{- dict "Class" "fa-brands fa-vk" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 011: Buffer */ -}}
 {{- if $share.Buffer -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Buffer" data-sharer="buffer" data-url="{{ .Permalink }}" data-title="{{ $title }}"{{ with $twitterVia }} data-via="{{ strings.TrimPrefix `@` . }}"{{ end }}{{ with $cover.URL }} data-picture="{{ . }}"{{ end }}>
+  <a href="https://buffer.com/add?url={{ $url }}&amp;title={{ $title }}{{ with $twitterVia }}&amp;via={{ strings.TrimPrefix `@` . }}{{ end }}{{ with $cover.URL }}&amp;picture={{ absURL . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Buffer">
     {{- dict "Class" "fa-brands fa-buffer" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 012: Xing */ -}}
 {{- if $share.Xing -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Xing" data-sharer="xing" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://www.xing.com/social/share/spi?url={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Xing">
     {{- dict "Class" "fa-brands fa-xing" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 013: Line */ -}}
 {{- if $share.Line -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Line" data-sharer="line" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://line.me/R/msg/text/?{{ $text }}" {{ $rel }} title="{{ T `shareOn` }} Line">
     {{- dict "Simpleicons" "line" "Prefix" (.Site.Store.Get "cdn" | default dict).simpleIconsPrefix | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 014: Instapaper */ -}}
 {{- if $share.Instapaper -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Instapaper" data-sharer="instapaper" data-url="{{ .Permalink }}" data-title="{{ $title }}" data-description="{{ .Description }}">
+  <a href="https://www.instapaper.com/edit?url={{ $url }}&amp;title={{ $title }}{{ with .Description }}&amp;description={{ . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Instapaper">
     {{- dict "Simpleicons" "instapaper" "Prefix" (.Site.Store.Get "cdn" | default dict).simpleIconsPrefix | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 015: Pocket */ -}}
 {{- if $share.Pocket -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Pocket" data-sharer="pocket" data-url="{{ .Permalink }}">
+  <a href="https://getpocket.com/save?url={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Pocket">
     {{- dict "Class" "fa-brands fa-get-pocket" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 016: Flipboard */ -}}
 {{- if $share.Flipboard -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Flipboard" data-sharer="flipboard" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://share.flipboard.com/bookmarklet/popout?v=2&amp;title={{ $title }}&amp;url={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Flipboard">
     {{- dict "Class" "fa-brands fa-flipboard" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 017: 微博 */ -}}
 {{- if $share.Weibo -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} 微博" data-sharer="weibo" data-url="{{ .Permalink }}" data-title="{{ $title }}"{{ with $cover.URL }} data-image="{{ . }}"{{ end }}{{ with .Site.Params.Social.Weibo }} data-ralateuid="{{ . }}"{{ end }}>
+  <a href="https://service.weibo.com/share/share.php?url={{ $url }}&amp;title={{ $title }}{{ with $cover.URL }}&amp;pic={{ absURL . }}{{ end }}{{ with .Site.Params.Social.Weibo }}&amp;ralateUid={{ . }}{{ end }}&amp;language=zh_cn" {{ $rel }} title="{{ T `shareOn` }} 微博">
     {{- dict "Class" "fa-brands fa-weibo" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 018: Myspace */ -}}
 {{- if $share.Myspace -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Myspace" data-sharer="myspace" data-url="{{ .Permalink }}" data-title="{{ $title }}" data-description="{{ .Description }}">
+  <a href="https://myspace.com/post?u={{ $url }}&amp;t={{ $title }}{{ with .Description }}&amp;c={{ . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Myspace">
     {{- dict "Simpleicons" "myspace" "Prefix" (.Site.Store.Get "cdn" | default dict).simpleIconsPrefix | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 019: Blogger */ -}}
 {{- if $share.Blogger -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Blogger" data-sharer="blogger" data-url="{{ .Permalink }}" data-title="{{ $title }}" data-description="{{ .Description }}">
+  <a href="https://www.blogger.com/blog-this.g?u={{ $url }}&amp;n={{ $title }}{{ with .Description }}&amp;t={{ . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Blogger">
     {{- dict "Class" "fa-brands fa-blogger" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 020: 百度 */ -}}
 {{- if $share.Baidu -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} 百度" data-sharer="baidu" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="http://cang.baidu.com/do/add?iu={{ $url }}&amp;it={{ $title }}" {{ $rel }} title="{{ T `shareOn` }} 百度">
     {{- dict "Simpleicons" "baidu" "Prefix" (.Site.Store.Get "cdn" | default dict).simpleIconsPrefix | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 021: OK.RU */ -}}
 {{- if $share.Odnoklassniki -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} OK.RU" data-sharer="okru" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://connect.ok.ru/dk?st.cmd=WidgetSharePreview&amp;st.deprecated=1&amp;st.shareUrl={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} OK.RU">
     {{- dict "Class" "fa-brands fa-odnoklassniki" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 022: Evernote */ -}}
 {{- if $share.Evernote -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Evernote" data-sharer="evernote" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://www.evernote.com/clip.action?url={{ $url }}&amp;title={{ $title }}" {{ $rel }} title="{{ T `shareOn` }} Evernote">
     {{- dict "Class" "fa-brands fa-evernote" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 023: Skype */ -}}
 {{- if $share.Skype -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Skype" data-sharer="skype" data-url="{{ .Permalink }}" data-title="{{ $title }}">
+  <a href="https://web.skype.com/share?url={{ $url }}&amp;text={{ $title }}" {{ $rel }} title="{{ T `shareOn` }} Skype">
     {{- dict "Class" "fa-brands fa-skype" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 024: Trello */ -}}
 {{- if $share.Trello -}}
-  <a href="javascript:void(0);" title="{{ T `shareOn` }} Trello" data-sharer="trello" data-url="{{ .Permalink }}" data-title="{{ $title }}" data-description="{{ .Description }}">
+  <a href="https://trello.com/add-card?mode=popup&amp;url={{ $url }}&amp;name={{ $title }}{{ with .Description }}&amp;desc={{ . }}{{ end }}" {{ $rel }} title="{{ T `shareOn` }} Trello">
     {{- dict "Class" "fa-brands fa-trello" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
 {{- /* 025: Mix */ -}}
 {{- if $share.Mix -}}
-  <a href="//mix.com/add?url={{ .Permalink }}&amp;description={{ $title }}" target="_blank" title="{{ T `shareOn` }} Mix">
+  <a href="https://mix.com/add?url={{ $url }}" {{ $rel }} title="{{ T `shareOn` }} Mix">
     {{- dict "Class" "fa-brands fa-mix" | partial "plugin/icon.html" -}}
   </a>
 {{ end -}}
 
-{{- $shareArray := slice
-  "Twitter"
-  "Facebook"
-  "Linkedin"
-  "Whatsapp"
-  "Viber"
-  "Pinterest"
-  "Tumblr"
-  "Hackernews"
-  "Reddit"
-  "VK"
-  "Buffer"
-  "Xing"
-  "Line"
-  "Instapaper"
-  "Pocket"
-  "Flipboard"
-  "Weibo"
-  "Myspace"
-  "Blogger"
-  "Baidu"
-  "Odnoklassniki"
-  "Evernote"
-  "Skype"
-  "Trello"
-  "Mix"
--}}
+{{- /* 026: Bluesky */ -}}
+{{- if $share.Bluesky -}}
+  <a href="https://bsky.app/intent/compose?text={{ $text }}" {{ $rel }} title="{{ T `shareOn` }} Bluesky">
+    {{- dict "Class" "fa-brands fa-bluesky" | partial "plugin/icon.html" -}}
+  </a>
+{{ end -}}
 
-{{- range $shareArray -}}
-  {{- if index $share . -}}
-    {{- $.Store.Set "hasSharer" true -}}
-    {{- break -}}
-  {{- end -}}
-{{- end -}}
+{{- /* 027: Email */ -}}
+{{- if $share.Email -}}
+  <a href="mailto:?subject={{ $title }}&amp;body={{ $url }}" rel="nofollow" title="{{ T `shareByEmail` }}">
+    {{- dict "Class" "fa-solid fa-envelope" | partial "plugin/icon.html" -}}
+  </a>
+{{ end -}}

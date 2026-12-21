@@ -8,7 +8,12 @@
     <h1 id="error-emoji"></h1>
     <p class="error-text">
       <span class="me-2">{{ T "pageNotFoundText" }}</span>
-      <a href="javascript:void(0);" title="{{ T `back` }}" onclick="window.history.back();">
+      {{- /*
+        Goes back in history when there is any; otherwise, and for crawlers, the link
+        leads to the home page. The link is only an icon, so aria-label gives it a name
+        (WCAG 2.2 SC 4.1.2 Name, Role, Value).
+      */ -}}
+      <a href="{{ "/" | relLangURL }}" title="{{ T "single.back" }}" aria-label="{{ T "single.back" }}" onclick="if (history.length > 1) { history.back(); return false; }">
         {{- dict "Class" "fa-regular fa-hand-point-left" | partial "plugin/icon.html" -}}
       </a>
     </p>
