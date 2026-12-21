@@ -1,0 +1,34 @@
+{{- /*
+  llms-full.txt: the Markdown source of every post that has a Markdown copy and no
+  password, in one file, in the same order as llms.txt, for AI tools that want it
+  all in one fetch. Each post starts with its title, page URL, dates and
+  description. The source is included as written, so its relative `static/<file>`
+  links resolve to /static/<file>, which the site redirects to the file. Links to
+  other notes' .md files are not rewritten here.
+*/ -}}
+# {{ .Site.Title }}
+
+> {{ .Site.Params.description }}
+{{- range site.Menus.main }}
+  {{- if .Params.draft }}{{ continue }}{{ end }}
+  {{- with site.GetPage (strings.TrimSuffix "/" .URL) }}
+    {{- if eq .Kind "section" }}
+      {{- range .RegularPages }}
+        {{- if and (.OutputFormats.Get "markdown") (not .Params.password) }}
+
+---
+
+# {{ .Title }}
+
+URL: {{ .Permalink }}
+Published: {{ .Date.Format "2006-01-02" }}{{ if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}, updated {{ .Lastmod.Format "2006-01-02" }}{{ end }}
+{{- with .Description }}
+Description: {{ . }}
+{{- end }}
+
+{{ .RawContent | strings.TrimSpace }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

@@ -1,29 +1,29 @@
+{{- /*
+  llms.txt (https://llmstxt.org/): the site's index for AI tools, built from the
+  main menu. Each section in the menu gets a heading and a list of its pages,
+  newest first. A page's link goes to its Markdown copy if it has one, and its
+  description follows if it has one. Nothing stands in for a missing description:
+  a page without one, like a publication, is a bare link, so tools read the page
+  instead of a summary. Menu entries marked draft are left out.
+*/ -}}
 # {{ .Site.Title }}
 
 > {{ .Site.Params.description }}
 
-{{- range $name, $taxonomy := .Site.Taxonomies }}
-{{- if gt (len $taxonomy) 0 }}
+Links ending in `index.md` go to a post's Markdown source. The post's page is the same address without `index.md`. When you quote or summarize a post, please credit it by title and link that page. [llms-full.txt]({{ "llms-full.txt" | absURL }}) has every post's Markdown in one file.
+{{- range site.Menus.main }}
+  {{- if .Params.draft }}{{ continue }}{{ end }}
+  {{- $menuName := .Name }}
+  {{- with site.GetPage (strings.TrimSuffix "/" .URL) }}
+    {{- if eq .Kind "section" }}
 
-## {{ title $name }}
-
-{{- range $term, $pages := $taxonomy }}
-{{- if le (len $pages) 5 }}
-- {{ $term }}: {{ range $pages }}[{{ .Title }}]({{ .Permalink }}) {{ end }}
-{{- else }}
-- {{ $term }} ({{ len $pages }})
+## {{ $menuName }}
+{{ range .RegularPages }}
+  {{- $url := .Permalink }}
+  {{- with .OutputFormats.Get "markdown" }}{{ $url = .Permalink }}{{ end }}
+  {{- $about := .Description | strings.TrimSpace }}
+- [{{ .Title }}]({{ $url }}){{ with $about }}: {{ . }}{{ end }}
 {{- end }}
-{{- end }}
-{{- end }}
-{{- end }}
-
-## Pages
-
-{{- range where .Site.RegularPages "Draft" "eq" false }}
-{{- $page := . }}
-{{- with .Description }}
-- [{{ $page.Title }}]({{ $page.Permalink }}): {{ . }}
-{{- else }}
-- [{{ .Title }}]({{ .Permalink }})
-{{- end }}
+    {{- end }}
+  {{- end }}
 {{- end }}
