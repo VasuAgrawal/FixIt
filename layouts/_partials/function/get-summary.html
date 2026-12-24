@@ -1,0 +1,32 @@
+{{- /*
+  A post's summary for the home page: the front-matter `summary`, or the text above a
+  `<!--more-->` line, if the post has either. Otherwise the first `<p>` in the
+  rendered post with text of its own, so headings, code and image-only
+  paragraphs above it are skipped. Captioned images (`<figure>`) are left out
+  of the paragraph. Hugo's automatic summary takes whole blocks until it
+  reaches `summaryLength` (70 words by default), so a short opening paragraph
+  would pull in the heading and code after it. The match is any `<p>`,
+  including one inside a list item or blockquote that comes first. A post with
+  no such paragraph gets its description.
+
+  @param {Page} . - The post
+  @return {HTML}
+*/ -}}
+{{- $summary := .Description -}}
+{{- with .Markup "home" -}}
+  {{- with .Render -}}
+    {{- if ne .Summary.Type "auto" -}}
+      {{- $summary = .Summary.Text -}}
+    {{- else -}}
+      {{- range findRE `(?s)<p(?:\s[^>]*)?>.*?</p>` .Content -}}
+        {{- $paragraph := . | replaceRE `(?s)<figure.*?</figure>` "" -}}
+        {{- if $paragraph | plainify | strings.TrimSpace -}}
+          {{- $summary = $paragraph -}}
+          {{- break -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $summary = $summary | safeHTML -}}
+{{- return $summary -}}
