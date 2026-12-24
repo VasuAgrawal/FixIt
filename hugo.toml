@@ -1632,10 +1632,6 @@ columns = 1
 sections = []
 # Show the posts as a grid of cards, each with the post's main image. Ignores `columns`.
 cards = false
-# Cards only: number of posts on the first page, where the newest one takes up four cards
-# (or two on tablets). 9 here with `paginate = 12` fills every row. 0, or more than
-# `paginate`, puts `paginate` posts on every page.
-first_page = 0
 # Cards only: for how many days a post is marked "New!" after its date, or "Recently updated"
 # after its last change (`lastmod`, which is its last commit with `enableGitInfo`). 0 marks
 # nothing.

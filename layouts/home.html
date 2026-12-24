@@ -15,7 +15,6 @@
     {{- $columns = partial "function/home-columns.html" . -}}
   {{- end -}}
   {{- $pages := slice -}}
-  {{- $padding := 0 -}}
 
   {{- /* Paginate calculation */ -}}
   {{- if $postsEnabled -}}
@@ -25,21 +24,7 @@
     {{- else -}}
       {{- $pages = where $pages "Params.hidden_from_home_page" "!=" true -}}
     {{- end -}}
-    {{- /*
-      The first page can hold fewer posts (`first_page`), because its newest card is larger.
-      Hugo's pages are all one size, so pad out the first page with repeats of the newest
-      post, and leave them out when drawing it.
-    */ -}}
-    {{- $size := $posts.paginate | default .Site.Params.paginate -}}
-    {{- if and $cards $size (gt $posts.first_page 0) (lt $posts.first_page (math.Min $size (len $pages))) -}}
-      {{- $padding = sub $size $posts.first_page -}}
-      {{- $padded := first $posts.first_page $pages -}}
-      {{- range seq $padding -}}
-        {{- $padded = $padded | append (first 1 $pages) -}}
-      {{- end -}}
-      {{- $pages = $padded | append (after $posts.first_page $pages) -}}
-    {{- end -}}
-    {{- with $size -}}
+    {{- with $posts.paginate | default .Site.Params.paginate -}}
       {{- $pages = $.Paginate $pages . -}}
     {{- else -}}
       {{- $pages = .Paginate $pages -}}
@@ -66,14 +51,9 @@
 
     {{- /* Paginate rendering */ -}}
     {{- if $cards -}}
-      {{- $isFirstPage := eq $.Paginator.PageNumber 1 -}}
-      {{- $shown := $pages.Pages -}}
-      {{- if and $isFirstPage (gt $padding 0) -}}
-        {{- $shown = first $posts.first_page $shown -}}
-      {{- end -}}
       <div class="home-posts" data-recent-days="{{ $posts.recent_days }}" data-new-label="{{ T `home.newPost` }}" data-updated-label="{{ T `home.updatedPost` }}">
-        {{- range $index, $page := $shown -}}
-          {{- dict "Page" $page "First" (and $isFirstPage (eq $index 0)) | partial "home/post-card.html" -}}
+        {{- range $pages.Pages -}}
+          {{- partial "home/post-card.html" . -}}
         {{- end -}}
       </div>
       {{- with dict "Resource" (resources.Get "js/lib/post-cards.ts") "Build" (dict "sourceMap" "none") | partial "function/js-build.html" -}}

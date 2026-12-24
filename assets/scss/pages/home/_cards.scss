@@ -2,11 +2,14 @@
 @use "core/functions" as *;
 @use "core/mixins" as *;
 
-// The home page's posts as a grid of cards (params.home.posts.cards), with the newest at
-// double size. Every row is full when a page has 12 cards, or 9 with the double one.
+// The home page's posts as a grid of cards (params.home.posts.cards). Every row is full when
+// a page has 12 cards.
 //
 // The card widths here are repeated in the `sizes` of layouts/_partials/home/post-card-image.html.
 $post-card-large-screen: 'only screen and (min-width: 2240px)';
+
+// How much of the summary shows
+$post-card-lines: 6;
 
 // Backgrounds and icon colors for posts without a picture, each light then dark. Made from
 // the favicon's colors, and kept quieter than the photos around them.
@@ -32,9 +35,7 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
     post-card-columns: 1,
     post-card-gap: 1rem,
     post-card-gutters: 2rem,
-    post-card-lines: 6,
     post-card-list-width: 784px,
-    post-card-title-scale: 1,
   ));
 
   // Wider than the page style allows, which sets the width with an ID in its selector.
@@ -236,18 +237,18 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
     padding: 0.75rem 1rem 1.375rem;
 
     .single-title {
-      font-size: calc(1.125rem * #{fi-var(post-card-title-scale)});
+      font-size: 1.125rem;
       overflow-wrap: anywhere;
 
       @media #{$post-card-large-screen} {
-        font-size: calc(1.375rem * #{fi-var(post-card-title-scale)});
+        font-size: 1.375rem;
       }
     }
 
     .content {
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: fi-var(post-card-lines);
+      -webkit-line-clamp: $post-card-lines;
       margin-bottom: 0;
       overflow: hidden;
       // Safari scrolls a hidden overflow to a focused link, and keeps the link past the end
@@ -286,7 +287,7 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
     &::before {
       content: '';
       float: inline-end;
-      height: calc((#{fi-var(post-card-lines)} - 1) * 1lh);
+      height: calc(#{$post-card-lines - 1} * 1lh);
     }
 
     .read-more {
@@ -295,28 +296,6 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
       clear: both;
       // Room for the "…", which Firefox can draw right up to the link.
       margin-inline-start: 1.2em;
-    }
-  }
-
-  .is-first {
-    @include set-fi-var(post-card-lines, 9);
-    @include set-fi-var(post-card-title-scale, 1.45);
-
-    @include media('sm', 'up') {
-      grid-column: span 2;
-    }
-
-    // Two rows tall, with the picture taking up any extra height
-    @include media('lg', 'up') {
-      grid-row: span 2;
-
-      .post-card-media {
-        flex: 1 0 auto;
-      }
-
-      .post-card-body {
-        flex: none;
-      }
     }
   }
 }

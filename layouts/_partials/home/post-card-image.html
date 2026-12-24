@@ -3,7 +3,6 @@
 
   Cards are 3:2, and photos are cropped to fit. These are shown whole, over a blurred copy
   of themselves that fills the rest of the space:
-  - The newest post's picture, because its card can be taller than 3:2.
   - Screenshots, because half a dialog box means nothing.
   - Pictures of publications (posts with `venue`), which are made for the card.
 
@@ -11,11 +10,9 @@
   regular expression, is found in the title, or whose `section` is the post's section. Its
   color depends only on the title, so it doesn't change from build to build.
 
-  @param {Page} .Page - The post
-  @param {Boolean} [.First] - The newest post, shown larger
+  @param {Page} . - The post
 */ -}}
-{{- $page := .Page -}}
-{{- $first := .First | default false -}}
+{{- $page := . -}}
 {{- $cardShape := 1.5 -}}
 
 {{- with partial "function/get-post-image.html" $page -}}
@@ -37,9 +34,9 @@
     nearly blank can match too, which only means it isn't cropped.
   */ -}}
   {{- $screenshot := and (eq .MediaType.SubType "png") (lt (div (float (len .Content)) (mul $width $height)) 0.8) -}}
-  {{- $whole := or $first $screenshot $page.Params.venue -}}
+  {{- $whole := or $screenshot $page.Params.venue -}}
   {{- /* Already the shape of the card, so there's nothing to fill. */ -}}
-  {{- if and (not $first) (lt (math.Abs (sub $shape $cardShape)) 0.015) -}}
+  {{- if lt (math.Abs (sub $shape $cardShape)) 0.015 -}}
     {{- $whole = false -}}
   {{- end -}}
 
@@ -53,7 +50,7 @@
   */ -}}
   {{- $maxWidth := cond (not $whole) (math.Min $width (mul $height $cardShape)) $width | int -}}
   {{- $widths := slice -}}
-  {{- range cond $first (slice 480 800 1200 1600 2000) (slice 400 600 800 1200) -}}
+  {{- range slice 400 600 800 1200 -}}
     {{- $widths = $widths | append (math.Min . $maxWidth | int) | uniq -}}
   {{- end -}}
   {{- $srcset := slice -}}
@@ -69,28 +66,18 @@
 
   {{- /*
     How wide the picture is drawn at each breakpoint of assets/scss/pages/home/_cards.scss.
-    One shown whole is narrower than its card if it's taller in shape. The newest post's
-    card gets close to square on wide screens.
+    One shown whole is narrower than its card if it's taller in shape.
   */ -}}
-  {{- $cards := cond $first
-    (slice
-      (dict "Media" "(min-width: 2240px) " "Width" "984px" "Shape" 1.1)
-      (dict "Media" "(min-width: 1200px) " "Width" "791px" "Shape" 1.1)
-      (dict "Media" "(min-width: 680px) " "Width" "min(898px, 100vw - 50px)" "Shape" $cardShape)
-      (dict "Media" "" "Width" "calc(100vw - 34px)" "Shape" $cardShape)
-    )
-    (slice
-      (dict "Media" "(min-width: 2240px) " "Width" "477px" "Shape" $cardShape)
-      (dict "Media" "(min-width: 1200px) " "Width" "385px" "Shape" $cardShape)
-      (dict "Media" "(min-width: 680px) " "Width" "min(440px, 50vw - 34px)" "Shape" $cardShape)
-      (dict "Media" "" "Width" "calc(100vw - 34px)" "Shape" $cardShape)
-    )
-  -}}
   {{- $sizes := slice -}}
-  {{- range $cards -}}
+  {{- range slice
+    (dict "Media" "(min-width: 2240px) " "Width" "477px")
+    (dict "Media" "(min-width: 1200px) " "Width" "385px")
+    (dict "Media" "(min-width: 680px) " "Width" "min(440px, 50vw - 34px)")
+    (dict "Media" "" "Width" "calc(100vw - 34px)")
+  -}}
     {{- $drawn := .Width -}}
-    {{- if and $whole (lt $shape .Shape) -}}
-      {{- $drawn = printf "calc(%s * %.2f)" .Width (div $shape .Shape) -}}
+    {{- if and $whole (lt $shape $cardShape) -}}
+      {{- $drawn = printf "calc(%s * %.2f)" .Width (div $shape $cardShape) -}}
     {{- end -}}
     {{- $sizes = $sizes | append (print .Media $drawn) -}}
   {{- end -}}
@@ -101,11 +88,7 @@
       <img class="post-card-backdrop" src="{{ printf `data:image/webp;base64,%s` (.Content | base64Encode) | safeURL }}" alt="" width="{{ .Width }}" height="{{ .Height }}">
     {{- end -}}
   {{- end -}}
-  {{- /*
-    The newest picture is on the first screen of a computer, so it isn't lazy. Low priority
-    keeps it from holding up the avatar, which matters most on a phone.
-  */ -}}
-  <img class="post-card-image{{ if $whole }} is-whole{{ end }}" src="{{ $largest.RelPermalink }}" srcset="{{ delimit $srcset `, ` }}" sizes="{{ delimit $sizes `, ` }}" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="" {{ if $first }}loading="eager" fetchpriority="low"{{ else }}loading="lazy"{{ end }} decoding="async">
+  <img class="post-card-image{{ if $whole }} is-whole{{ end }}" src="{{ $largest.RelPermalink }}" srcset="{{ delimit $srcset `, ` }}" sizes="{{ delimit $sizes `, ` }}" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="" loading="lazy" decoding="async">
 {{- else -}}
   {{- $icon := "fa-solid fa-file-lines" -}}
   {{- range $page.Site.Params.home.posts.tile_icons -}}
