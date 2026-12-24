@@ -215,6 +215,15 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
   .is-new {
     border-color: $post-card-glow;
     box-shadow: 0 0 12px color-mix(in srgb, $post-card-glow 37%, transparent);
+    transition: box-shadow 0.2s ease;
+
+    // Brighter, instead of the gray border other posts get
+    &:hover {
+      border-color: $post-card-glow;
+      box-shadow:
+        0 0 0 1px $post-card-glow,
+        0 0 20px color-mix(in srgb, $post-card-glow 70%, transparent);
+    }
 
     .post-card-mark {
       color: list.nth($post-card-new, 2);
