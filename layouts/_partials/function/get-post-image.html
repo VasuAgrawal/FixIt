@@ -1,0 +1,30 @@
+{{- /*
+  A post's main image: the first entry of `images` in its front matter, or else the
+  first image in its body. The site-wide `params.images` is never used.
+
+  @param {Page} . - The post
+  @return {Resource|Boolean} The original image, or false when the post has none, or has
+    one Hugo can't resize (SVG, AVIF, or an image on another site)
+
+  @example
+  {{- with partial "function/get-post-image.html" . -}}{{ .RelPermalink }}{{- end -}}
+*/ -}}
+{{- $src := "" -}}
+{{- with .Params.images -}}
+  {{- $src = index . 0 -}}
+{{- else -}}
+  {{- /* Search the rendered post, so an image in a code block doesn't count. */ -}}
+  {{- with findRESubmatch `<img\s[^>]*?\bsrc=["']([^"']+)["']` .Content 1 -}}
+    {{- $src = index . 0 1 | htmlUnescape -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $image := false -}}
+{{- with $src -}}
+  {{- with dict "Path" . "Resources" $.Resources | partial "function/resource.html" -}}
+    {{- if and (eq .ResourceType "image") (not (in (slice "svg" "avif") .MediaType.SubType)) -}}
+      {{- $image = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $image -}}

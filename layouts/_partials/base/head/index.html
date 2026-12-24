@@ -21,7 +21,7 @@
 {{- end }}
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage | and .Summary }}{{ .Summary | plainify }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}">
 
-{{- /* Robots meta tag: respect page-level robots frontmatter; default to index,follow with max-image-preview:large only when cover exists */ -}}
+{{- /* Robots meta tag: respect page-level robots frontmatter; default to index,follow with max-image-preview:large only when a cover or main image exists */ -}}
 {{- /*
   The offline fallback and the external link guard are the home page in other
   output formats, not content, so they stay out of search results. robots.txt
@@ -45,7 +45,7 @@
     {{- $hasCover = isset .Site.Params.seo "cover" -}}
   {{- else if .IsPage -}}
     {{- $cover := dict "Page" . | partial "function/get-cover.html" -}}
-    {{- $hasCover = or $cover.Source $cover.Matches -}}
+    {{- $hasCover = or $cover.Source $cover.Matches (partial "function/get-post-image.html" .) -}}
   {{- end -}}
   {{- if $hasCover -}}
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -319,8 +319,9 @@
       "@id": "{{ .Permalink }}"
     },
     {{- /*
-      Falls back to the page's own `images`, its link preview image. The site's
-      `params.images` is skipped, because it may be a placeholder.
+      Falls back to the page's own `images`, or else the first image in its body, like
+      its link preview. The site's `params.images` is skipped, because it may be a
+      placeholder.
     */ -}}
     {{- $images := $seo.images | default .Params.images | default slice -}}
     {{- if not $images -}}
@@ -329,6 +330,11 @@
       {{- end -}}
       {{- with .Resources.GetMatch "featured-image" -}}
         {{- $images = slice "featured-image" -}}
+      {{- end -}}
+      {{- if not $images -}}
+        {{- with partial "function/get-post-image.html" . -}}
+          {{- $images = slice .Name -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
     {{- with .Site.Params.seo.cover -}}

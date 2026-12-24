@@ -1,0 +1,39 @@
+{{- /*
+  Overrides the partial of the same name in Hugo, which its Open Graph, Twitter Card and
+  schema templates get a page's preview images from:
+  https://github.com/gohugoio/hugo/blob/master/tpl/tplimpl/embedded/templates/_partials/_funcs/get-page-images.html
+
+  The one difference is that a post without `images` in its front matter uses the first
+  image in its body. Hugo would use the site-wide `params.images`, which is still the
+  fallback for a post with no image at all.
+*/ -}}
+{{- $images := slice -}}
+{{- $sources := .Params.images -}}
+{{- $resources := .Resources.ByType "image" -}}
+
+{{- if not $sources -}}
+  {{- $main := $resources.GetMatch "*feature*" | default ($resources.GetMatch "{*cover*,*thumbnail*}") -}}
+  {{- if and (not $main) .IsPage -}}
+    {{- $main = partial "function/get-post-image.html" . -}}
+  {{- end -}}
+  {{- with $main -}}
+    {{- $images = $images | append (dict "Image" . "RelPermalink" .RelPermalink "Permalink" .Permalink) -}}
+  {{- else -}}
+    {{- with .Site.Params.images -}}
+      {{- $sources = first 1 . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $source := $sources -}}
+  {{- if (urls.Parse $source).Scheme -}}
+    {{- $images = $images | append (dict "RelPermalink" $source "Permalink" $source) -}}
+  {{- else -}}
+    {{- with $resources.GetMatch $source | default (resources.GetMatch $source) -}}
+      {{- $images = $images | append (dict "Image" . "RelPermalink" .RelPermalink "Permalink" .Permalink) -}}
+    {{- else -}}
+      {{- $images = $images | append (dict "RelPermalink" (relURL $source) "Permalink" (absURL $source)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $images -}}
