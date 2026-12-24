@@ -46,10 +46,10 @@
           name, or the site title.
         */ -}}
         <a href="{{ $url }}"{{ with .Title | default .Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-          {{- dict "Src" $avatar "Alt" (.Title | default .Name) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
+          {{- dict "Src" $avatar "Alt" (.Title | default .Name) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Fetchpriority" "high" "Watermark" false | partial "plugin/image.html" -}}
         </a>
       {{- else -}}
-        {{- dict "Src" $avatar "Alt" ($author.name | default $.Site.Title) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Watermark" false | partial "plugin/image.html" -}}
+        {{- dict "Src" $avatar "Alt" ($author.name | default $.Site.Title) "Width" $avatarPx "Height" $avatarPx "OptimConfig" $optim "Sizes" $avatarSizes "Fetchpriority" "high" "Watermark" false | partial "plugin/image.html" -}}
       {{- end -}}
     </div>
   {{- end -}}

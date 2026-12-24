@@ -24,6 +24,7 @@
   @param {Object} [.Rel] - rel attribute
   @param {String} [.Decoding] - decoding attribute
   @param {String} [.Referrerpolicy] - referrerpolicy attribute
+  @param {String} [.Fetchpriority] - fetchpriority attribute ("high" or "low")
   @param {Boolean} [.Optimise] - Override site param to enable optimisation
   @param {Boolean} [.CacheRemote] - Override site param to enable remote caching
   @param {Array} [.BlackList] - Override site param black list
@@ -171,7 +172,7 @@
 {{- if .Linked -}}
 <a class="lightgallery" target="_blank" href="{{ $src }}" title="{{ .Title | default $alt }}" data-thumbnail="{{ $src }}"{{ with $caption }} data-sub-html="<h2>{{ . }}</h2>{{ with $.Title }}<p>{{ . }}</p>{{ end }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
 {{- end -}}
-<img {{- with .Class }} class="{{ . }}"{{ end }}{{ with .Loading }} loading="{{ . }}"{{ end }} {{ printf "src='%v'" $src | safeHTMLAttr }}{{ with $srcset }} srcset="{{ . }}"{{ end }}{{ with .Sizes }} sizes="{{ . }}"{{ end }}{{ with $alt }} alt="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $width }} width="{{ . }}"{{ end }}{{ with .Decoding }} decoding="{{ . }}"{{ end }}{{ with .Referrerpolicy }} referrerpolicy="{{ . }}"{{ end }}>
+<img {{- with .Class }} class="{{ . }}"{{ end }}{{ with .Loading }} loading="{{ . }}"{{ end }} {{ printf "src='%v'" $src | safeHTMLAttr }}{{ with $srcset }} srcset="{{ . }}"{{ end }}{{ with .Sizes }} sizes="{{ . }}"{{ end }}{{ with $alt }} alt="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $width }} width="{{ . }}"{{ end }}{{ with .Decoding }} decoding="{{ . }}"{{ end }}{{ with .Referrerpolicy }} referrerpolicy="{{ . }}"{{ end }}{{ with .Fetchpriority }} fetchpriority="{{ . }}"{{ end }}>
 {{- if .Linked -}}
 </a>
 {{- end -}}

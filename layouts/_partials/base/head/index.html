@@ -151,9 +151,23 @@
 {{- /* CSS: base + page-specific */ -}}
 {{- partial "base/head/css.html" . -}}
 
-{{- /* Font Awesome Icons */ -}}
-{{- $source := $cdn.fontawesomeFreeCSS | default "lib/fontawesome-free/all.min.css" -}}
-{{- $options := dict "Source" $source "Fingerprint" $fingerprint "Preload" true -}}
+{{- /*
+  Font Awesome Icons. icon-subset.css has the icons the site uses as small embedded
+  fonts. It comes last, so the browser prefers it, and downloads a full font only
+  for an icon that isn't in it.
+*/ -}}
+{{- $options := dict "Fingerprint" $fingerprint "Preload" true "Fetchpriority" "low" -}}
+{{- with $cdn.fontawesomeFreeCSS -}}
+  {{- $options = dict "Source" . | merge $options -}}
+{{- else -}}
+  {{- $all := resources.Get "lib/fontawesome-free/all.min.css" -}}
+  {{- $subset := resources.Get "lib/fontawesome-free/icon-subset.css" -}}
+  {{- $css := slice $all $subset | resources.Concat "lib/fontawesome-free/icons.min.css" -}}
+  {{- with $fingerprint -}}
+    {{- $css = $css | fingerprint . -}}
+  {{- end -}}
+  {{- $options = dict "Resource" $css | merge $options -}}
+{{- end -}}
 {{- partial "plugin/style.html" $options -}}
 
 {{- /* Animate.css Animation Library */ -}}
@@ -165,7 +179,7 @@
 {{- $mainResource := dict "Resource" (resources.Get "js/main.ts") "Build" true "Fingerprint" $fingerprint | partial "function/js-build.html" -}}
 {{- .Site.Store.Set "mainJS" $mainResource -}}
 {{- /* Integrity must match the script tag from plugin/script.html, else this preload is discarded */ -}}
-<link rel="preload" href="{{ $mainResource.RelPermalink }}" as="script"{{ with $mainResource.Data.Integrity }} integrity="{{ . }}"{{ end }}>
+<link rel="preload" href="{{ $mainResource.RelPermalink }}" as="script" fetchpriority="low"{{ with $mainResource.Data.Integrity }} integrity="{{ . }}"{{ end }}>
 
 {{- /* ========== SEO: Structured Data (Schema.org) ========== */ -}}
 {{- /* Search Engine Verification */ -}}

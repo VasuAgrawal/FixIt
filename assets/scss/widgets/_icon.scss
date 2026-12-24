@@ -1,3 +1,13 @@
+// Font Awesome's own display and width for an icon, set here too because its stylesheet
+// loads after the first paint. Without them, the text around an icon moves when the
+// icon appears.
+.fa-solid,
+.fa-regular,
+.fa-brands {
+  display: var(--fa-display, inline-block);
+  width: var(--fa-width, 1.25em);
+}
+
 svg.icon {
   display: inline-block;
   width: 1.25em;
