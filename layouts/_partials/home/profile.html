@@ -18,15 +18,15 @@
     <div class="home-avatar">
       {{- $menus := $.Site.Menus.main | default slice -}}
       {{- /*
-        My home avatar is 18rem wide (assets/scss/pages/home/_index.scss), so the copies
-        are 18rem at 1x, 2x and 3x.
+        My home avatar is 20rem wide (assets/scss/pages/home/_index.scss), so the copies
+        are 20rem at 1x, 2x and 3x.
       */ -}}
       {{- $optim := slice
-        (dict "Process" "fill center 288x288 webp" "descriptor" "288w")
-        (dict "Process" "fill center 576x576 webp" "descriptor" "576w")
-        (dict "Process" "fill center 864x864 webp" "descriptor" "864w")
+        (dict "Process" "fill center 320x320 webp" "descriptor" "320w")
+        (dict "Process" "fill center 640x640 webp" "descriptor" "640w")
+        (dict "Process" "fill center 960x960 webp" "descriptor" "960w")
       -}}
-      {{- $avatarSizes := "18rem" -}}
+      {{- $avatarSizes := "20rem" -}}
       {{- $avatarMenuIndex := 0 -}}
       {{- if $profile.avatar_menu -}}
         {{- range $index, $menu := $menus -}}
