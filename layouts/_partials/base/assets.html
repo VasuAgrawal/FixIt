@@ -385,7 +385,7 @@
     | partial "gen/mermaid-bootstrap.html"
     | htmlUnescape
   -}}
-  {{- dict "Content" $bootstrapJS "Path" "js/lib/mermaid-bootstrap.js" "Minify" hugo.IsProduction "Attr" `type="module"` "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
+  {{- dict "Content" $bootstrapJS "Path" "js/lib/mermaid-bootstrap.js" "Minify" hugo.IsProduction "Attr" `type="module"` "Defer" true "Fingerprint" $fingerprint | dict "Page" . "Data" | partial "store/script.html" -}}
 {{- end -}}
 
 {{- /* Theme main bundle (built once in head/index.html) */ -}}
@@ -402,13 +402,13 @@
 {{- with .Store.Get "styleArr" -}}
   {{- $content := delimit . " " -}}
   {{- $path :=  printf "%s/scss/pages/%s.scss" $languagePrefix $uniqueFileId -}}
-  {{- dict "Content" $content "Path" $path "ToCSS" (dict "enableSourceMap" false) | dict "Page" $ "Data" | partial "store/style.html" -}}
+  {{- dict "Content" $content "Path" $path "ToCSS" (dict "enableSourceMap" false) "Fingerprint" $fingerprint | dict "Page" $ "Data" | partial "store/style.html" -}}
 {{- end -}}
 
 {{- with .Store.Get "scriptArr" -}}
   {{- $content := delimit . "\n" -}}
   {{- $targetPath := printf "%s/js/pages/%s.js" $languagePrefix $uniqueFileId -}}
-  {{- dict "Content" $content "Path" $targetPath "Minify" hugo.IsProduction "Defer" true | dict "Page" $ "Data" | partial "store/script.html" -}}
+  {{- dict "Content" $content "Path" $targetPath "Minify" hugo.IsProduction "Defer" true "Fingerprint" $fingerprint | dict "Page" $ "Data" | partial "store/script.html" -}}
 {{- end -}}
 
 {{- range (.Store.Get "this").style -}}
