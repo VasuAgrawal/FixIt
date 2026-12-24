@@ -1,0 +1,14 @@
+{{- /*
+  The posts listed on the home page and in the site's main RSS feed, newest first.
+
+  `params.home.posts.sections` names the sections to include. Without it, the list is
+  the pages of the site's `mainSections`.
+
+  @param {Page} . - Any page
+  @return {Pages}
+*/ -}}
+{{- $pages := .Site.Store.Get "mainSectionPages" -}}
+{{- with .Site.Params.home.posts.sections -}}
+  {{- $pages = where $.Site.RegularPages "Section" "in" . -}}
+{{- end -}}
+{{- return $pages -}}

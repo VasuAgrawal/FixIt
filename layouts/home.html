@@ -17,7 +17,7 @@
 
   {{- /* Paginate calculation */ -}}
   {{- if $postsEnabled -}}
-    {{- $pages = .Site.Store.Get "mainSectionPages" -}}
+    {{- $pages = partial "function/home-pages.html" . -}}
     {{- if .Site.Params.hidden_from_home_page -}}
       {{- $pages = where $pages "Params.hidden_from_home_page" false -}}
     {{- else -}}
