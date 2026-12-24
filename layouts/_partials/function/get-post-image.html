@@ -1,7 +1,7 @@
 {{- /*
   A post's main image: the first entry of `images` in its front matter, or else the
-  first image in its body. Skips any that Hugo can't resize: SVG, AVIF, and images that
-  are missing or on another site. The site-wide `params.images` is never used.
+  first image in its body. Skips SVG and AVIF, which Hugo can't resize, and images that are
+  missing or on another site. The site-wide `params.images` is never used.
 
   @param {Page} . - The post
   @return {Resource|Boolean} The original image, or false when the post has none

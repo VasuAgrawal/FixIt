@@ -1638,8 +1638,9 @@ cards = false
 first_page = 0
 # Cards only: for how many days a post is marked "New!" after its date, or "Recently updated"
 # after its last change (`lastmod`, which is its last commit with `enableGitInfo`). 0 marks
-# nothing. Posts with a `venue` in their front matter (publications) are never marked as
-# updated.
+# nothing.
+# A post with `venue` in its front matter, like "CVPR 2024", is a publication: the venue takes
+# the place of the date, its picture is never cropped, and it's never marked as updated.
 recent_days = 28
 # Cards only: icons for posts without an image. The first entry that fits is used: `match` is a
 # regular expression to find in the title, and `section` is the post's section, e.g.

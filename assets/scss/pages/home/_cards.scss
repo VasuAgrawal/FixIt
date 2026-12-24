@@ -23,6 +23,8 @@ $post-card-label: (#0c0f13, #fff);
 $post-card-label-hover: #0b6b47;
 $post-card-new: (#49d89c, #08130e);
 $post-card-updated: (#f7a04b, #1d0f00);
+
+// The border and glow of a new post's card, light then dark.
 $post-card-glow: light-dark(#0f9d66, #49d89c);
 
 .home.posts[data-posts-cards] {
@@ -239,6 +241,9 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
       -webkit-line-clamp: fi-var(post-card-lines);
       margin-bottom: 0;
       overflow: hidden;
+      // Safari scrolls a hidden overflow to a focused link, and keeps the link past the end
+      // of the text that shows.
+      overflow: clip;
       font-size: 1rem;
       line-height: 1.5;
 
@@ -279,7 +284,8 @@ $post-card-glow: light-dark(#0f9d66, #49d89c);
       display: block;
       float: inline-end;
       clear: both;
-      margin-inline-start: 0.4em;
+      // Room for the "…", which Firefox can draw right up to the link.
+      margin-inline-start: 1.2em;
     }
   }
 
