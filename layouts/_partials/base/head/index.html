@@ -304,7 +304,11 @@
       "@type": "WebPage",
       "@id": "{{ .Permalink }}"
     },
-    {{- $images := $seo.images | default slice -}}
+    {{- /*
+      Falls back to the page's own `images`, its link preview image. The site's
+      `params.images` is skipped, because it may be a placeholder.
+    */ -}}
+    {{- $images := $seo.images | default .Params.images | default slice -}}
     {{- if not $images -}}
       {{- with .Resources.GetMatch "featured-image-preview" -}}
         {{- $images = slice "featured-image-preview" -}}
@@ -378,6 +382,9 @@
         {
           "@type": "Person",
           "name": {{ $author.name | safeHTML }}
+          {{- with $author.link }},
+          "url": {{ . }}
+          {{- end }}
         }
         {{- end -}}
       ],
@@ -386,6 +393,9 @@
       "author": {
         "@type": "Person",
         "name": {{ . | safeHTML }}
+        {{- with (index $authors 0).link }},
+        "url": {{ . }}
+        {{- end }}
       },
     {{- end -}}
     {{- end -}}

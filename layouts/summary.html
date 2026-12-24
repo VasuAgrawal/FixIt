@@ -1,4 +1,4 @@
-<article class="single summary" itemscope itemtype="http://schema.org/Article">
+<article class="single summary">
   {{- $columns := partial "function/home-columns.html" . -}}
   {{- $isTwoColumn := eq $columns "2" -}}
   {{- $sizesTail := cond $isTwoColumn "(max-width: 1999.9px) 16vw, 300px" "800px" -}}
@@ -31,7 +31,7 @@
 
   <div class="summary-body">
     {{- /* Title */ -}}
-    <h2 class="single-title" itemprop="name headline">
+    <h2 class="single-title">
       {{- with .Params.weight -}}
         {{- $icon := dict "Class" "fa-solid fa-thumbtack" -}}
         <span title="{{ T `single.pin` }}" class="icon-pin">{{- $icon | partial "plugin/icon.html" -}}</span>
