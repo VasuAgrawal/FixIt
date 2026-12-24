@@ -9,11 +9,13 @@
   {{- $profile := .Site.Params.home.profile -}}
   {{- $posts := .Site.Params.home.posts -}}
   {{- $postsEnabled := ne $posts.enable false -}}
+  {{- $cards := $posts.cards | and $postsEnabled -}}
   {{- $columns := "1" -}}
   {{- if $postsEnabled -}}
     {{- $columns = partial "function/home-columns.html" . -}}
   {{- end -}}
   {{- $pages := slice -}}
+  {{- $padding := 0 -}}
 
   {{- /* Paginate calculation */ -}}
   {{- if $postsEnabled -}}
@@ -23,14 +25,24 @@
     {{- else -}}
       {{- $pages = where $pages "Params.hidden_from_home_page" "!=" true -}}
     {{- end -}}
-    {{- with $posts.paginate | default .Site.Params.paginate -}}
+    {{- /*
+      The first page can hold fewer posts (`first_page`), because its newest card is larger.
+      Hugo's pages are all one size, so repeat a few posts to pad out the first page, and
+      leave them out when drawing it.
+    */ -}}
+    {{- $size := $posts.paginate | default .Site.Params.paginate -}}
+    {{- if and $cards $size $posts.first_page (lt $posts.first_page (math.Min ($size | default 0) (len $pages))) -}}
+      {{- $padding = sub $size $posts.first_page -}}
+      {{- $pages = first $posts.first_page $pages | append (first $padding $pages) | append (after $posts.first_page $pages) -}}
+    {{- end -}}
+    {{- with $size -}}
       {{- $pages = $.Paginate $pages . -}}
     {{- else -}}
       {{- $pages = .Paginate $pages -}}
     {{- end -}}
   {{- end -}}
 
-  <div class="page home{{ if $postsEnabled }} posts{{ end }}"{{ if $postsEnabled }} data-posts-columns="{{ $columns }}"{{ end }}>
+  <div class="page home{{ if $postsEnabled }} posts{{ end }}"{{ if $postsEnabled }} data-posts-columns="{{ $columns }}"{{ end }}{{ if $cards }} data-posts-cards{{ end }}>
     {{- /* Only show profile and content on first page */ -}}
     {{- if (not $profile.only_first_page) | or (eq $.Paginator.PageNumber 1) -}}
       {{- /* Profile */ -}}
@@ -49,7 +61,19 @@
     {{- end -}}
 
     {{- /* Paginate rendering */ -}}
-    {{- if $postsEnabled -}}
+    {{- if $cards -}}
+      {{- $isFirstPage := eq $.Paginator.PageNumber 1 -}}
+      {{- $shown := cond (and $isFirstPage (gt $padding 0)) (first $posts.first_page $pages.Pages) $pages.Pages -}}
+      <div class="home-posts" data-recent-days="{{ $posts.recent_days }}" data-new-label="{{ T `home.newPost` }}" data-updated-label="{{ T `home.updatedPost` }}">
+        {{- range $index, $page := $shown -}}
+          {{- dict "Page" $page "First" (and $isFirstPage (eq $index 0)) | partial "home/post-card.html" -}}
+        {{- end -}}
+      </div>
+      {{- with dict "Resource" (resources.Get "js/lib/post-cards.ts") "Build" (dict "sourceMap" "none") | partial "function/js-build.html" -}}
+        <script>{{ .Content | safeJS }}</script>
+      {{- end -}}
+      {{- partial "base/paginator.html" . -}}
+    {{- else if $postsEnabled -}}
       <div class="home-posts">
         {{- range $pages.Pages -}}
           {{- .Render "summary" -}}

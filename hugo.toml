@@ -1627,6 +1627,21 @@ image_preview = true
 # Available values: [1, 2]
 # 2 enables the horizontal two-column card layout on extra-large screens (>= 1440px).
 columns = 1
+# Sections to list on the home page and in the main RSS feed, e.g. ["posts", "notes"].
+# Empty lists the pages of `mainSections`.
+sections = []
+# Show the posts as a grid of cards, each with the post's main image. Ignores `columns`.
+cards = false
+# Cards only: number of posts on the first page, where the newest one takes up four cards
+# (or two on tablets). 9 here with `paginate = 12` fills every row. 0 is the same as `paginate`.
+first_page = 0
+# Cards only: for how many days a post is marked "New!", or "Recently updated" after a commit
+# that changes it. 0 marks nothing.
+recent_days = 28
+# Cards only: icons for posts without an image. The first entry that fits is used: `match` is a
+# regular expression to find in the title, and `section` is the post's section, e.g.
+# [{ match = "Windows", icon = "fa-brands fa-windows" }, { section = "travel", icon = "fa-solid fa-plane" }]
+tile_icons = []
 
 # Social configuration about the author.
 # Custom social links like the following.

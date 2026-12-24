@@ -3,6 +3,7 @@
 @use "core/mixins" as *;
 @use "variables" as *;
 @use "../shared/contribution";
+@use "cards";
 
 .home {
   .home-profile {
@@ -134,7 +135,7 @@
 
   // Compact (non-fullscreen) profile: big avatar on my home page.
   .home-profile:not([data-fullscreen]) .home-avatar img {
-    width: 18rem;
+    width: 20rem;
   }
 
   // Compact profile: the space between the social icons and the first post

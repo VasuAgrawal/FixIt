@@ -52,6 +52,12 @@ other = "Tags"
 [posts]
 other = "Posts"
 
+# === Home ===
+[home]
+newPost = "New!"
+updatedPost = "Recently updated"
+readMore = "Read more"
+
 # === Taxonomy ===
 
 # === Section ===

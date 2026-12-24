@@ -1,0 +1,108 @@
+{{- /*
+  The picture on a home page card, linked to the post. A post without one gets a colored
+  tile with an icon.
+
+  Cards are 3:2, and photos are cropped to fit. These are shown whole, over a blurred copy
+  of themselves that fills the rest of the space:
+  - The newest post's picture, whose card can be taller than 3:2.
+  - Screenshots, because half a dialog box means nothing.
+  - Pictures of publications, which are made for the card.
+
+  The link repeats the title's, so it's out of the tab order and hidden from screen
+  readers, and the picture's alt text is empty.
+
+  A tile's icon comes from `params.home.posts.tile_icons`: the first entry whose `match`, a
+  regular expression, is found in the title, or whose `section` is the post's section. Its
+  color depends only on the title, so it doesn't change from build to build.
+
+  @param {Page} .Page - The post
+  @param {Boolean} [.First] - The newest post, shown larger
+*/ -}}
+{{- $page := .Page -}}
+{{- $first := .First | default false -}}
+{{- $cardShape := 1.5 -}}
+
+{{- with partial "function/get-post-image.html" $page -}}
+  {{- $image := . -}}
+  {{- $width := .Width -}}
+  {{- $height := .Height -}}
+  {{- /* A photo with EXIF orientation 5 to 8 is stored on its side. */ -}}
+  {{- with .Meta -}}
+    {{- if ge .Orientation 5 -}}
+      {{- $width = $image.Height -}}
+      {{- $height = $image.Width -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $shape := div (float $width) $height -}}
+
+  {{- /*
+    A PNG that compresses this well is most likely a screenshot. Mine take 0.06 to 0.56
+    bytes per pixel, and most photos pasted as PNG take 1.3 or more. A photo of something
+    nearly blank can match too, which only means it isn't cropped.
+  */ -}}
+  {{- $screenshot := and (eq .MediaType.SubType "png") (lt (div (float (len .Content)) (mul $width $height)) 0.8) -}}
+  {{- $whole := or $first $screenshot $page.Params.venue -}}
+  {{- /* Already the shape of the card, so there's nothing to fill. */ -}}
+  {{- if and (not $first) (lt (math.Abs (sub $shape $cardShape)) 0.015) -}}
+    {{- $whole = false -}}
+  {{- end -}}
+
+  {{- /* WebP copies for the widths the card is drawn at, up to 3x, and never upscaled. */ -}}
+  {{- $maxWidth := cond (not $whole) (math.Min $width (mul $height $cardShape)) $width | int -}}
+  {{- $widths := slice -}}
+  {{- range cond $first (slice 480 800 1200 1600 2000) (slice 400 600 800 1200) -}}
+    {{- $widths = $widths | append (math.Min . $maxWidth | int) | uniq -}}
+  {{- end -}}
+  {{- /*
+    Filters, not .Process: AutoOrient turns phone photos upright from their EXIF data, and
+    an animated GIF becomes a still of its first frame (.Process would keep the animation).
+  */ -}}
+  {{- $srcset := slice -}}
+  {{- $largest := "" -}}
+  {{- range $widths -}}
+    {{- $process := printf "resize %dx webp" . -}}
+    {{- if not $whole -}}
+      {{- $process = printf "fill %dx%d center webp" . (div . $cardShape | math.Round | int) -}}
+    {{- end -}}
+    {{- $largest = $image.Filter images.AutoOrient (images.Process $process) -}}
+    {{- $srcset = $srcset | append (printf "%s %dw" $largest.RelPermalink .) -}}
+  {{- end -}}
+
+  {{- /*
+    How wide the picture is drawn at each breakpoint of assets/scss/pages/home/_cards.scss.
+    One shown whole is narrower than its card if it's taller in shape. The newest post's
+    card gets close to square on wide screens.
+  */ -}}
+  {{- $breakpoints := slice "(min-width: 2240px) " "(min-width: 1200px) " "(min-width: 680px) " "" -}}
+  {{- $cardWidths := cond $first
+    (slice "984px" "791px" "min(898px, 100vw - 50px)" "100vw - 34px")
+    (slice "477px" "385px" "min(440px, 50vw - 34px)" "100vw - 34px")
+  -}}
+  {{- $share := math.Min 1 (div $shape (cond $first 1.1 $cardShape)) -}}
+  {{- $scale := cond (and $whole (lt $share 1)) (printf " * %.2f" $share) "" -}}
+  {{- $sizes := slice -}}
+  {{- range $i, $breakpoint := $breakpoints -}}
+    {{- $sizes = $sizes | append (printf "%scalc((%s)%s)" $breakpoint (index $cardWidths $i) $scale) -}}
+  {{- end -}}
+
+  <a class="post-card-link{{ if $whole }} is-whole{{ end }}" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- if $whole -}}
+      {{- /* Tiny, because it's blurred, and inline to save a request. */ -}}
+      {{- with $image.Filter images.AutoOrient (images.Process "resize 48x webp") -}}
+        <img class="post-card-backdrop" src="{{ printf `data:image/webp;base64,%s` (.Content | base64Encode) | safeURL }}" alt="" width="{{ .Width }}" height="{{ .Height }}">
+      {{- end -}}
+    {{- end -}}
+    <img src="{{ $largest.RelPermalink }}" srcset="{{ delimit $srcset `, ` }}" sizes="{{ delimit $sizes `, ` }}" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="" loading="{{ cond $first `eager` `lazy` }}" decoding="async">
+  </a>
+{{- else -}}
+  {{- $icon := "fa-solid fa-file-lines" -}}
+  {{- range $page.Site.Params.home.posts.tile_icons -}}
+    {{- if or (and .match (findRE .match $page.Title 1)) (and .section (eq .section $page.Section)) -}}
+      {{- $icon = .icon -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+  <a class="post-card-link post-card-tile" data-tile="{{ mod (hash.FNV32a $page.Title) 5 }}" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- dict "Class" $icon | partial "plugin/icon.html" -}}
+  </a>
+{{- end -}}

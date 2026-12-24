@@ -1,0 +1,274 @@
+@use "sass:list";
+@use "core/mixins" as *;
+
+// The home page's posts as a grid of cards (params.home.posts.cards), with the newest at
+// double size. Every row is full when a page has 12 cards, or 9 with the double one.
+//
+// The card widths here are repeated in the `sizes` of layouts/_partials/home/post-card-image.html.
+$post-card-large-screen: '(min-width: 2240px)';
+
+// Backgrounds and icon colors for posts without a picture, each light then dark. Made from
+// the favicon's colors, and kept quieter than the photos around them.
+$post-card-tiles: (
+  (#dcf5ea, #143326, #0c5c3e, #49d89c),
+  (#e4ebe7, #0f251b, #143326, #8fc0a9),
+  (#fdeddd, #33210f, #a9560a, #f17e10),
+  (#c3ebd8, #0c4a33, #0c5c3e, #a9ecd0),
+  (#fbfefb, #0a1c14, #f17e10, #d9750f)
+);
+
+.home.posts[data-posts-cards] {
+  --post-card-columns: 1;
+  --post-card-gap: 1rem;
+  --post-card-lines: 6;
+  --post-card-title-scale: 1;
+
+  // Wider than the page style allows, which sets the width with an ID in its selector.
+  @media only screen {
+    width: MIN(var(--post-card-list-width, 784px), 100% - var(--post-card-gutters, 2rem)) !important;
+    max-width: none !important;
+    padding-inline: 0;
+  }
+
+  @include media('xs') {
+    --post-card-gutters: 1rem;
+  }
+
+  @include media('sm', 'up') {
+    --post-card-columns: 2;
+    --post-card-list-width: 900px;
+  }
+
+  @include media('lg', 'up') {
+    --post-card-columns: 3;
+    --post-card-list-width: 1200px;
+    --post-card-gap: 1.25rem;
+  }
+
+  @media only screen and #{$post-card-large-screen} {
+    --post-card-columns: 4;
+    --post-card-list-width: 2000px;
+    --post-card-gap: 1.75rem;
+  }
+
+  .home-posts {
+    display: grid;
+    grid-template-columns: repeat(var(--post-card-columns), minmax(0, 1fr));
+    gap: var(--post-card-gap);
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .post-card-media {
+    position: relative;
+    flex: none;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+
+  .post-card-link {
+    position: absolute;
+    inset: 0;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      @include border-radius(0);
+    }
+
+    &.is-whole {
+      container-type: inline-size;
+
+      img {
+        object-fit: contain;
+      }
+    }
+
+    // Larger than the card, so the blur doesn't fade out at its edges.
+    .post-card-backdrop {
+      inset: -6%;
+      width: 112%;
+      max-width: none;
+      height: 112%;
+      object-fit: cover !important;
+      filter: blur(clamp(5px, 4.6cqi, 22px)) brightness(0.62) saturate(1.1);
+    }
+  }
+
+  .post-card-tile {
+    container-type: inline-size;
+    background-image: radial-gradient(color-mix(in srgb, currentcolor 16%, transparent) 1px, transparent 1.5px);
+    background-position: center;
+    background-size: 0.75rem 0.75rem;
+
+    @each $background, $background-dark, $icon, $icon-dark in $post-card-tiles {
+      &[data-tile='#{list.index($post-card-tiles, ($background, $background-dark, $icon, $icon-dark)) - 1}'] {
+        color: light-dark($icon, $icon-dark);
+        background-color: light-dark($background, $background-dark);
+      }
+    }
+
+    i {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      // Font Awesome sets a width.
+      width: auto;
+      font-size: MIN(28cqi, 5rem);
+      opacity: 0.85;
+    }
+  }
+
+  // The section, the date or venue, and "New!" or "Recently updated", over the picture. The
+  // dark background keeps the text at 9:1 or more even over a white picture.
+  .post-card-label {
+    position: absolute;
+    padding: 0.28em 0.62em;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    white-space: nowrap;
+    color: #fff;
+    background-color: rgb(12 15 19 / 0.78);
+    pointer-events: none;
+    @include border-radius;
+  }
+
+  .post-card-section,
+  .post-card-date {
+    bottom: 0.6em;
+  }
+
+  .post-card-section {
+    inset-inline-start: 0.6em;
+    pointer-events: auto;
+
+    // A larger target than the label itself
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      background-color: #0b6b47;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+    }
+  }
+
+  .post-card-date {
+    inset-inline-end: 0.6em;
+  }
+
+  .post-card-mark {
+    top: 0.6em;
+    inset-inline-start: 0.6em;
+    font-weight: 600;
+    color: #1d0f00;
+    background-color: #f7a04b;
+  }
+
+  .is-new {
+    --post-card-glow: light-dark(#0f9d66, #49d89c);
+
+    border-color: var(--post-card-glow);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--post-card-glow) 37%, transparent);
+
+    .post-card-mark {
+      color: #08130e;
+      background-color: #49d89c;
+    }
+  }
+
+  .post-card-body {
+    flex: 1;
+    padding: 0.75rem 1rem 1.375rem;
+
+    .single-title {
+      font-size: calc(1.125rem * var(--post-card-title-scale));
+      overflow-wrap: anywhere;
+
+      @media only screen and #{$post-card-large-screen} {
+        font-size: calc(1.375rem * var(--post-card-title-scale));
+      }
+    }
+
+    .content {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--post-card-lines);
+      margin-bottom: 0;
+      overflow: hidden;
+      font-size: 1rem;
+      line-height: 1.5;
+      @include link(false, false);
+
+      @include media('sm', 'up') {
+        font-size: 0.9375rem;
+      }
+
+      @media only screen and #{$post-card-large-screen} {
+        font-size: 1.0625rem;
+      }
+    }
+
+    .read-more {
+      white-space: nowrap;
+      word-break: normal;
+    }
+  }
+
+  // The summary is cut off: an empty float pushes "Read more" down to the last line, and
+  // the text, with its "…", wraps around it.
+  .is-cut {
+    &::before {
+      content: '';
+      float: inline-end;
+      height: calc((var(--post-card-lines) - 1) * 1lh);
+    }
+
+    .read-more {
+      display: block;
+      float: inline-end;
+      clear: both;
+      margin-inline-start: 0.4em;
+    }
+  }
+
+  .is-first {
+    --post-card-lines: 9;
+    --post-card-title-scale: 1.45;
+
+    @include media('sm', 'up') {
+      grid-column: span 2;
+    }
+
+    // Two rows tall, with the picture taking up any extra height
+    @include media('lg', 'up') {
+      grid-row: span 2;
+
+      .post-card-media {
+        flex: 1 0 auto;
+      }
+
+      .post-card-body {
+        flex: none;
+      }
+    }
+  }
+}

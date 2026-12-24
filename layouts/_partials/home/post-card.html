@@ -1,0 +1,36 @@
+{{- /*
+  A post on the home page as a card: its picture, with labels in the corners, above its
+  title and summary. Used when `params.home.posts.cards` is on.
+
+  The labels over the picture are the post's section, at the bottom left, and its date, at
+  the bottom right. A publication sets `venue` in its front matter, like "CVPR 2024", and
+  shows that in place of the date. js/lib/post-cards.ts adds "New!" or "Recently updated"
+  at the top left, and moves "Read more" to the end of the last line that fits.
+
+  @param {Page} .Page - The post
+  @param {Boolean} [.First] - The newest post, shown larger
+*/ -}}
+{{- $first := .First -}}
+{{- with .Page -}}
+  {{- $day := .PublishDate | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
+  {{- /* A publication's Git date says when its entry here changed, not the paper. */ -}}
+  <article class="single summary post-card{{ if $first }} is-first{{ end }}"{{ if not .Params.venue }} data-updated="{{ .Lastmod.Format `2006-01-02T15:04:05Z07:00` }}"{{ end }}>
+    <div class="post-card-media">
+      {{- dict "Page" . "First" $first | partial "home/post-card-image.html" -}}
+      {{- with .FirstSection -}}
+        {{- if not .IsHome -}}
+          <a class="post-card-label post-card-section" href="{{ .RelPermalink }}">{{ .Section | singularize | humanize }}</a>
+        {{- end -}}
+      {{- end -}}
+      <time class="post-card-label post-card-date" datetime="{{ .PublishDate.Format `2006-01-02T15:04:05Z07:00` }}"{{ if .Params.venue }} title="{{ $day }}"{{ end }}>{{ .Params.venue | default $day }}</time>
+    </div>
+    <div class="post-card-body">
+      <h2 class="single-title">
+        <a href="{{ .RelPermalink }}">{{ cond (.Param "capitalize_titles") (title .Title) .Title }}</a>
+      </h2>
+      <div class="content">
+        {{- partial "function/get-summary.html" . | plainify | htmlUnescape | strings.TrimSpace }} <a class="read-more" href="{{ .RelPermalink }}">{{ T "home.readMore" }}<span class="sr-only">: {{ .LinkTitle }}</span></a>
+      </div>
+    </div>
+  </article>
+{{- end -}}
