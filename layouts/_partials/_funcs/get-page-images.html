@@ -1,7 +1,8 @@
 {{- /*
   Overrides the partial of the same name in Hugo, which its Open Graph, Twitter Card and
-  schema templates get a page's preview images from:
-  https://github.com/gohugoio/hugo/blob/master/tpl/tplimpl/embedded/templates/_partials/_funcs/get-page-images.html
+  schema templates get a page's preview images from. Copied from Hugo 0.172.4, so compare
+  it with the original after a Hugo upgrade:
+  https://github.com/gohugoio/hugo/blob/v0.172.4/tpl/tplimpl/embedded/templates/_partials/_funcs/get-page-images.html
 
   The one difference is that a post without `images` in its front matter uses the first
   image in its body. Hugo would use the site-wide `params.images`, which is still the

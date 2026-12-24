@@ -30,7 +30,7 @@ for (const card of cards) {
 /**
  * "Read more" follows the last word of the summary. When the summary is cut off, that spot
  * is hidden, so the link moves to the front, where the stylesheet floats it to the end of
- * the last visible line.
+ * the last visible line. (A float has to come before the text that wraps around it.)
  *
  * Safari needs none of this: when cut-off text ends in a link, it puts the link after the
  * "…" itself, so the link is never below the edge.
@@ -54,5 +54,5 @@ function placeLinks() {
   })
 }
 
-// Runs once now, and again whenever the list changes size.
+// Runs before the first paint, and again whenever the list changes size.
 new ResizeObserver(placeLinks).observe(list)

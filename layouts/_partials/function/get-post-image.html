@@ -1,29 +1,27 @@
 {{- /*
   A post's main image: the first entry of `images` in its front matter, or else the
-  first image in its body. The site-wide `params.images` is never used.
+  first image in its body. Skips any that Hugo can't resize: SVG, AVIF, and images that
+  are missing or on another site. The site-wide `params.images` is never used.
 
   @param {Page} . - The post
-  @return {Resource|Boolean} The original image, or false when the post has none, or has
-    one Hugo can't resize (SVG, AVIF, or an image on another site)
+  @return {Resource|Boolean} The original image, or false when the post has none
 
   @example
   {{- with partial "function/get-post-image.html" . -}}{{ .RelPermalink }}{{- end -}}
 */ -}}
-{{- $src := "" -}}
-{{- with .Params.images -}}
-  {{- $src = index . 0 -}}
-{{- else -}}
-  {{- /* Search the rendered post, so an image in a code block doesn't count. */ -}}
-  {{- with findRESubmatch `<img\s[^>]*?\bsrc=["']([^"']+)["']` .Content 1 -}}
-    {{- $src = index . 0 1 | htmlUnescape -}}
-  {{- end -}}
+{{- $sources := .Params.images | default slice -}}
+{{- /* Search the rendered post, so an image in a code block doesn't count. */ -}}
+{{- range findRESubmatch `<img\s[^>]*?\bsrc=["']([^"']+)["']` .Content -}}
+  {{- /* An image next to the post's Markdown file is listed under its name alone. */ -}}
+  {{- $sources = $sources | append (index . 1 | htmlUnescape | strings.TrimPrefix $.RelPermalink) -}}
 {{- end -}}
 
 {{- $image := false -}}
-{{- with $src -}}
+{{- range $sources -}}
   {{- with dict "Path" . "Resources" $.Resources | partial "function/resource.html" -}}
     {{- if and (eq .ResourceType "image") (not (in (slice "svg" "avif") .MediaType.SubType)) -}}
       {{- $image = . -}}
+      {{- break -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

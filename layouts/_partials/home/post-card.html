@@ -1,35 +1,49 @@
 {{- /*
-  A post on the home page as a card: its picture, with labels in the corners, above its
-  title and summary. Used when `params.home.posts.cards` is on.
+  A post on the home page as a card: its picture, with labels over it, above its title and
+  summary. Used when `params.home.posts.cards` is on.
 
-  The labels over the picture are the post's section, at the bottom left, and its date, at
-  the bottom right. A publication sets `venue` in its front matter, like "CVPR 2024", and
-  shows that in place of the date. js/lib/post-cards.ts adds "New!" or "Recently updated"
-  at the top left, and moves "Read more" to the end of the last line that fits.
+  The labels are the post's section, at the bottom left of the picture, and its date, at
+  the bottom right. js/lib/post-cards.ts adds "New!" or "Recently updated" at the top left,
+  and ends a summary that's too long with "Read more".
+
+  A post with `venue` in its front matter, like "CVPR 2024", is a publication:
+  - The venue takes the place of the date, which shows when you point at the picture.
+  - It's never marked as updated, because its last change was to this site's entry, not to
+    the paper.
+  - Its picture is never cropped (home/post-card-image.html).
 
   @param {Page} .Page - The post
   @param {Boolean} [.First] - The newest post, shown larger
 */ -}}
 {{- $first := .First -}}
 {{- with .Page -}}
+  {{- $venue := .Params.venue -}}
   {{- $day := .PublishDate | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
-  {{- /* A publication's Git date says when its entry here changed, not the paper. */ -}}
-  <article class="single summary post-card{{ if $first }} is-first{{ end }}"{{ if not .Params.venue }} data-updated="{{ .Lastmod.Format `2006-01-02T15:04:05Z07:00` }}"{{ end }}>
+  <article class="single summary post-card{{ if $first }} is-first{{ end }}"{{ if not $venue }} data-updated="{{ .Lastmod.Format `2006-01-02T15:04:05Z07:00` }}"{{ end }}>
     <div class="post-card-media">
-      {{- dict "Page" . "First" $first | partial "home/post-card-image.html" -}}
-      {{- with .FirstSection -}}
-        {{- if not .IsHome -}}
-          <a class="post-card-label post-card-section" href="{{ .RelPermalink }}">{{ .Section | singularize | humanize }}</a>
+      {{- /*
+        The link repeats the title's, so it's out of the tab order and hidden from screen
+        readers, and the picture's alt text is empty.
+      */ -}}
+      <a class="post-card-link" href="{{ .RelPermalink }}"{{ if $venue }} title="{{ $day }}"{{ end }} tabindex="-1" aria-hidden="true">
+        {{- dict "Page" . "First" $first | partial "home/post-card-image.html" -}}
+      </a>
+      <div class="post-card-labels">
+        {{- with .FirstSection -}}
+          {{- if not .IsHome -}}
+            <a class="post-card-label post-card-section" href="{{ .RelPermalink }}">{{ .Section | singularize | humanize }}</a>
+          {{- end -}}
         {{- end -}}
-      {{- end -}}
-      <time class="post-card-label post-card-date" datetime="{{ .PublishDate.Format `2006-01-02T15:04:05Z07:00` }}"{{ if .Params.venue }} title="{{ $day }}"{{ end }}>{{ .Params.venue | default $day }}</time>
+        <time class="post-card-label post-card-date" datetime="{{ .PublishDate.Format `2006-01-02T15:04:05Z07:00` }}">{{ $venue | default $day }}</time>
+      </div>
     </div>
     <div class="post-card-body">
       <h2 class="single-title">
         <a href="{{ .RelPermalink }}">{{ cond (.Param "capitalize_titles") (title .Title) .Title }}</a>
       </h2>
       <div class="content">
-        {{- partial "function/get-summary.html" . | plainify | htmlUnescape | strings.TrimSpace }} <a class="read-more" href="{{ .RelPermalink }}">{{ T "home.readMore" }}<span class="sr-only">: {{ .LinkTitle }}</span></a>
+        {{- /* Without the numbers that link to footnotes */ -}}
+        {{- partial "function/get-summary.html" . | replaceRE `<sup id="fnref.*?</sup>` "" | plainify | htmlUnescape | strings.TrimSpace }} <a class="read-more" href="{{ .RelPermalink }}">{{ T "home.readMore" | default (T "single.readMore") }}<span class="sr-only">: {{ .LinkTitle }}</span></a>
       </div>
     </div>
   </article>

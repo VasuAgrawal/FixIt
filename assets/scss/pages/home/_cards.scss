@@ -1,11 +1,12 @@
 @use "sass:list";
+@use "core/functions" as *;
 @use "core/mixins" as *;
 
 // The home page's posts as a grid of cards (params.home.posts.cards), with the newest at
 // double size. Every row is full when a page has 12 cards, or 9 with the double one.
 //
 // The card widths here are repeated in the `sizes` of layouts/_partials/home/post-card-image.html.
-$post-card-large-screen: '(min-width: 2240px)';
+$post-card-large-screen: 'only screen and (min-width: 2240px)';
 
 // Backgrounds and icon colors for posts without a picture, each light then dark. Made from
 // the favicon's colors, and kept quieter than the photos around them.
@@ -17,44 +18,55 @@ $post-card-tiles: (
   (#fbfefb, #0a1c14, #f17e10, #d9750f)
 );
 
+// Labels over the pictures, the same in light and dark mode: (background, text).
+$post-card-label: (#0c0f13, #fff);
+$post-card-label-hover: #0b6b47;
+$post-card-new: (#49d89c, #08130e);
+$post-card-updated: (#f7a04b, #1d0f00);
+$post-card-glow: light-dark(#0f9d66, #49d89c);
+
 .home.posts[data-posts-cards] {
-  --post-card-columns: 1;
-  --post-card-gap: 1rem;
-  --post-card-lines: 6;
-  --post-card-title-scale: 1;
+  @include set-fi-vars((
+    post-card-columns: 1,
+    post-card-gap: 1rem,
+    post-card-gutters: 2rem,
+    post-card-lines: 6,
+    post-card-list-width: 784px,
+    post-card-title-scale: 1,
+  ));
 
   // Wider than the page style allows, which sets the width with an ID in its selector.
   @media only screen {
-    width: MIN(var(--post-card-list-width, 784px), 100% - var(--post-card-gutters, 2rem)) !important;
+    width: MIN(#{fi-var(post-card-list-width)}, 100% - #{fi-var(post-card-gutters)}) !important;
     max-width: none !important;
     padding-inline: 0;
   }
 
   @include media('xs') {
-    --post-card-gutters: 1rem;
+    @include set-fi-var(post-card-gutters, 1rem);
   }
 
   @include media('sm', 'up') {
-    --post-card-columns: 2;
-    --post-card-list-width: 900px;
+    @include set-fi-var(post-card-columns, 2);
+    @include set-fi-var(post-card-list-width, 900px);
   }
 
   @include media('lg', 'up') {
-    --post-card-columns: 3;
-    --post-card-list-width: 1200px;
-    --post-card-gap: 1.25rem;
+    @include set-fi-var(post-card-columns, 3);
+    @include set-fi-var(post-card-list-width, 1200px);
+    @include set-fi-var(post-card-gap, 1.25rem);
   }
 
-  @media only screen and #{$post-card-large-screen} {
-    --post-card-columns: 4;
-    --post-card-list-width: 2000px;
-    --post-card-gap: 1.75rem;
+  @media #{$post-card-large-screen} {
+    @include set-fi-var(post-card-columns, 4);
+    @include set-fi-var(post-card-list-width, 2000px);
+    @include set-fi-var(post-card-gap, 1.75rem);
   }
 
   .home-posts {
     display: grid;
-    grid-template-columns: repeat(var(--post-card-columns), minmax(0, 1fr));
-    gap: var(--post-card-gap);
+    grid-template-columns: repeat(fi-var(post-card-columns), minmax(0, 1fr));
+    gap: fi-var(post-card-gap);
   }
 
   .post-card {
@@ -74,6 +86,7 @@ $post-card-tiles: (
   .post-card-link {
     position: absolute;
     inset: 0;
+    container-type: inline-size;
 
     img {
       position: absolute;
@@ -81,15 +94,12 @@ $post-card-tiles: (
       width: 100%;
       height: 100%;
       object-fit: cover;
+
       @include border-radius(0);
     }
 
-    &.is-whole {
-      container-type: inline-size;
-
-      img {
-        object-fit: contain;
-      }
+    .is-whole {
+      object-fit: contain;
     }
 
     // Larger than the card, so the blur doesn't fade out at its edges.
@@ -98,13 +108,13 @@ $post-card-tiles: (
       width: 112%;
       max-width: none;
       height: 112%;
-      object-fit: cover !important;
       filter: blur(clamp(5px, 4.6cqi, 22px)) brightness(0.62) saturate(1.1);
     }
   }
 
   .post-card-tile {
-    container-type: inline-size;
+    position: absolute;
+    inset: 0;
     background-image: radial-gradient(color-mix(in srgb, currentcolor 16%, transparent) 1px, transparent 1.5px);
     background-position: center;
     background-size: 0.75rem 0.75rem;
@@ -129,31 +139,40 @@ $post-card-tiles: (
     }
   }
 
-  // The section, the date or venue, and "New!" or "Recently updated", over the picture. The
-  // dark background keeps the text at 9:1 or more even over a white picture.
+  // Over the picture. The background keeps the text at 9:1 or more even on a white picture
+  // (WCAG 2.2 SC 1.4.3 Contrast (Minimum)). Clicks go through to the link under it.
   .post-card-label {
-    position: absolute;
     padding: 0.28em 0.62em;
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
     white-space: nowrap;
-    color: #fff;
-    background-color: rgb(12 15 19 / 0.78);
+    color: list.nth($post-card-label, 2);
+    background-color: rgba(list.nth($post-card-label, 1), 0.78);
     pointer-events: none;
+
     @include border-radius;
   }
 
-  .post-card-section,
-  .post-card-date {
-    bottom: 0.6em;
+  // The section and the date or venue, at the bottom. They move to two lines when large
+  // text or a long venue doesn't fit on one (WCAG 2.2 SC 1.4.4 Resize Text).
+  .post-card-labels {
+    position: absolute;
+    inset-inline: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    pointer-events: none;
   }
 
   .post-card-section {
-    inset-inline-start: 0.6em;
+    position: relative;
     pointer-events: auto;
 
-    // A larger target than the label itself
+    // A larger target than the label itself (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
     &::after {
       content: '';
       position: absolute;
@@ -162,36 +181,42 @@ $post-card-tiles: (
 
     &:hover {
       text-decoration: underline;
-      background-color: #0b6b47;
+      background-color: $post-card-label-hover;
     }
 
+    // A light ring inside a dark one, so it shows on any picture (WCAG 2.2 SC 1.4.11
+    // Non-text Contrast).
     &:focus-visible {
-      outline: 2px solid #fff;
+      outline: 2px solid list.nth($post-card-label, 2);
       outline-offset: 1px;
+      box-shadow: 0 0 0 5px list.nth($post-card-label, 1);
     }
   }
 
   .post-card-date {
-    inset-inline-end: 0.6em;
+    max-width: 100%;
+    margin-inline-start: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  // "New!" or "Recently updated", at the top
   .post-card-mark {
-    top: 0.6em;
-    inset-inline-start: 0.6em;
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-start: 0.5rem;
     font-weight: 600;
-    color: #1d0f00;
-    background-color: #f7a04b;
+    color: list.nth($post-card-updated, 2);
+    background-color: list.nth($post-card-updated, 1);
   }
 
   .is-new {
-    --post-card-glow: light-dark(#0f9d66, #49d89c);
-
-    border-color: var(--post-card-glow);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--post-card-glow) 37%, transparent);
+    border-color: $post-card-glow;
+    box-shadow: 0 0 12px color-mix(in srgb, $post-card-glow 37%, transparent);
 
     .post-card-mark {
-      color: #08130e;
-      background-color: #49d89c;
+      color: list.nth($post-card-new, 2);
+      background-color: list.nth($post-card-new, 1);
     }
   }
 
@@ -200,29 +225,31 @@ $post-card-tiles: (
     padding: 0.75rem 1rem 1.375rem;
 
     .single-title {
-      font-size: calc(1.125rem * var(--post-card-title-scale));
+      font-size: calc(1.125rem * #{fi-var(post-card-title-scale)});
       overflow-wrap: anywhere;
 
-      @media only screen and #{$post-card-large-screen} {
-        font-size: calc(1.375rem * var(--post-card-title-scale));
+      @media #{$post-card-large-screen} {
+        font-size: calc(1.375rem * #{fi-var(post-card-title-scale)});
       }
     }
 
     .content {
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: var(--post-card-lines);
+      -webkit-line-clamp: fi-var(post-card-lines);
       margin-bottom: 0;
       overflow: hidden;
       font-size: 1rem;
       line-height: 1.5;
-      @include link(false, false);
+
+      // Underlined like links in posts (WCAG 2.2 SC 1.4.1 Use of Color).
+      @include link(false, false, underline);
 
       @include media('sm', 'up') {
         font-size: 0.9375rem;
       }
 
-      @media only screen and #{$post-card-large-screen} {
+      @media #{$post-card-large-screen} {
         font-size: 1.0625rem;
       }
     }
@@ -230,6 +257,12 @@ $post-card-tiles: (
     .read-more {
       white-space: nowrap;
       word-break: normal;
+
+      // Inside the link's box, because the summary hides anything that sticks out of it
+      // (WCAG 2.2 SC 2.4.7 Focus Visible).
+      &:focus-visible {
+        outline-offset: -2px;
+      }
     }
   }
 
@@ -239,7 +272,7 @@ $post-card-tiles: (
     &::before {
       content: '';
       float: inline-end;
-      height: calc((var(--post-card-lines) - 1) * 1lh);
+      height: calc((#{fi-var(post-card-lines)} - 1) * 1lh);
     }
 
     .read-more {
@@ -251,8 +284,8 @@ $post-card-tiles: (
   }
 
   .is-first {
-    --post-card-lines: 9;
-    --post-card-title-scale: 1.45;
+    @include set-fi-var(post-card-lines, 9);
+    @include set-fi-var(post-card-title-scale, 1.45);
 
     @include media('sm', 'up') {
       grid-column: span 2;

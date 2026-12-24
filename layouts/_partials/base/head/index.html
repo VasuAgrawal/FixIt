@@ -333,7 +333,7 @@
       {{- end -}}
       {{- if not $images -}}
         {{- with partial "function/get-post-image.html" . -}}
-          {{- $images = slice .Name -}}
+          {{- $images = slice (urls.PathEscape .Name) -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
