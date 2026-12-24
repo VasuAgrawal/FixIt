@@ -1086,6 +1086,8 @@ Trello = false
 Mix = false
 Bluesky = false
 Email = false
+# Whether to show a button that prints the post.
+Print = false
 
 # Comment configuration.
 [params.comment]

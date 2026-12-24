@@ -4,6 +4,7 @@
   - Each button is a plain link to the provider's share URL, so it works without
     JavaScript and crawlers see a real href rather than `javascript:void(0)`.
     rel="nofollow" keeps crawlers from following them to the share forms.
+  - Print is the exception: a button that calls window.print(), so it needs JavaScript.
   - Query values are percent-encoded by Hugo's contextual escaping.
   @param {Object} .Page - Current page context
 */ -}}
@@ -214,4 +215,11 @@
   <a href="mailto:?subject={{ $title }}&amp;body={{ $url }}" rel="nofollow" title="{{ T `shareByEmail` }}">
     {{- dict "Class" "fa-solid fa-envelope" | partial "plugin/icon.html" -}}
   </a>
+{{ end -}}
+
+{{- /* 028: Print */ -}}
+{{- if $share.Print -}}
+  <button type="button" onclick="window.print()" title="{{ T `single.print` }}">
+    {{- dict "Class" "fa-solid fa-print" | partial "plugin/icon.html" -}}
+  </button>
 {{ end -}}

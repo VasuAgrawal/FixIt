@@ -85,14 +85,23 @@
         align-self: center;
         margin-inline-start: auto;
 
-        // At least 24x24 CSS px per link (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
-        a {
+        // At least 24x24 CSS px each (WCAG 2.2 SC 2.5.8 Target Size (Minimum)).
+        a,
+        button {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           min-inline-size: 1.5rem;
           min-block-size: 1.5rem;
           vertical-align: middle;
+        }
+
+        button {
+          color: fi-var(global-link-color);
+
+          &:hover {
+            color: fi-var(global-link-hover-color);
+          }
         }
 
         @include media('print') {
