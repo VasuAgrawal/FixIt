@@ -37,6 +37,8 @@ export interface SearchConfig {
   useExtendedSearch?: boolean
   ignoreFieldNorm?: boolean
   fuseIndexURL?: string
+  /** The search JSON for MiniSearch. */
+  indexURL?: string
   /** Libraries to load the first time search opens, in place of script tags on every page. */
   scripts?: { src: string, integrity?: string }[]
   algoliaAppID?: string

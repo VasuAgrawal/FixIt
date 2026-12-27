@@ -3,6 +3,8 @@
 {{- end -}}
 
 {{- $index := slice -}}
+{{- /* The other engines put the text into the page as HTML, while MiniSearch escapes it there */ -}}
+{{- $unescape := eq .Site.Params.search.type "minisearch" -}}
 {{- $pages := where .Site.RegularPages "Params.password" "eq" nil -}}
 {{- if .Param "hidden_from_search" -}}
   {{- $pages = where $pages "Params.hidden_from_search" false -}}
@@ -20,7 +22,9 @@
     {{- $index = $index | append (dict "content" . "objectID" $uri | merge $meta) -}}
   {{- end -}}
   {{/* Extended Markdown syntax */}}
-  {{- $content := dict "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" -}}
+  {{- $content := dict "Page" . "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" -}}
+  {{- /* Keep the text of neighboring blocks, like a heading and the paragraph after it, apart */ -}}
+  {{- $content = replaceRE `</(?:h[1-6]|p|li|dt|dd|td|th|pre|div|figcaption|summary)>|<br ?/?>` " $0" $content -}}
   {{- if ne $.Site.Params.search.anchorify false -}}
     {{- /* When anchorify is enabled (default), create separate index entries for each heading */ -}}
     {{- $anchor := "" -}}
@@ -53,7 +57,7 @@
               {{- if gt $l 0 -}}
                 {{- $anchor = replace (index (split $contentl ">") 0) `"` "" -}}
                 {{- $headingText = index (split (index (split $contentl ">") 1) "<") 0 | plainify | replaceRE `[\n\t ]+$` "" -}}
-                {{- $contentk = printf "<h5 id=%v" $contentl -}}
+                {{- $contentl = printf "<h5 id=%v" $contentl -}}
               {{- end -}}
               {{- range $m, $contentm := split $contentl "<h6 id=" -}}
                 {{- if gt $m 0 -}}
@@ -62,12 +66,15 @@
                   {{- $contentm = printf "<h6 id=%v" $contentm -}}
                 {{- end -}}
                 {{/* Plainify and remove (\n, \t) */}}
-                {{- $contentj = $contentj | plainify | replaceRE `[\n\t ]+` " " -}}
-                {{- if gt $.Site.Params.search.content_length 0 -}}
-                  {{- $contentj = substr $contentj 0 $.Site.Params.search.content_length -}}
+                {{- $contentm = $contentm | plainify | replaceRE `\s+` " " -}}
+                {{- if $unescape -}}
+                  {{- $contentm = htmlUnescape $contentm -}}
                 {{- end -}}
-                {{- if $contentj | and (ne $contentj " ") -}}
-                  {{- $one := printf "%v:%v:%v" $uri $i $j | dict "content" $contentj "heading" $headingText "uri" (printf "%v#%v" $uri $anchor) "objectID" | merge $meta -}}
+                {{- if gt $.Site.Params.search.content_length 0 -}}
+                  {{- $contentm = substr $contentm 0 $.Site.Params.search.content_length -}}
+                {{- end -}}
+                {{- if $contentm | and (ne $contentm " ") -}}
+                  {{- $one := printf "%v:%v:%v:%v:%v:%v:%v" $uri $h $i $j $k $l $m | dict "content" $contentm "heading" (cond $unescape (htmlUnescape $headingText) $headingText) "uri" (printf "%v#%v" $uri $anchor) "objectID" | merge $meta -}}
                   {{- $index = $index | append $one -}}
                 {{- end -}}
               {{- end -}}
@@ -88,6 +95,9 @@
         {{- end -}}
         {{/* Plainify and remove (\n, \t) */}}
         {{- $contentj = $contentj | plainify | replaceRE `[\n\t ]+` " " -}}
+        {{- if $unescape -}}
+          {{- $contentj = htmlUnescape $contentj -}}
+        {{- end -}}
         {{- if gt $.Site.Params.search.content_length 0 -}}
           {{- $contentj = substr $contentj 0 $.Site.Params.search.content_length -}}
         {{- end -}}

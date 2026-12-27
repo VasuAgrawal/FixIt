@@ -1369,7 +1369,7 @@ type = "image/png"
 [params.search]
 enable = true
 # Type of search engine.
-# Available values: ["fuse", "algolia", "pagefind", "cse"]
+# Available values: ["fuse", "minisearch", "algolia", "pagefind", "cse"]
 type = "fuse"
 # Max index length of the chunked content.
 content_length = 4000

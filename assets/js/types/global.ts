@@ -45,6 +45,7 @@ declare global {
     'cookieconsent'?: any
     'echarts'?: any
     'Fuse'?: any
+    'MiniSearch'?: any
     'Gitalk'?: any
     'JsonViewerElement'?: any
     'lgThumbnail'?: any

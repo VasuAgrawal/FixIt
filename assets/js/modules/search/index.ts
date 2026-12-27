@@ -3,6 +3,7 @@ import type { SearchConfig, SearchEngine, SearchResult } from './types'
 import { createAlgoliaEngine } from './engines/algolia'
 import { createCSEEngine } from './engines/cse'
 import { createFuseEngine } from './engines/fuse'
+import { createMiniSearchEngine } from './engines/minisearch'
 import { createPagefindEngine } from './engines/pagefind'
 
 /**
@@ -33,12 +34,14 @@ export class SearchModule implements SearchService {
         return createAlgoliaEngine(searchConfig)
       case 'fuse':
         return createFuseEngine(searchConfig)
+      case 'minisearch':
+        return createMiniSearchEngine(searchConfig)
       case 'cse':
         return createCSEEngine(this.#core.config.cse)
       case 'pagefind':
         return createPagefindEngine(searchConfig, this.#core.config.pagefind!)
       default:
-        console.warn(`[FixIt] Unknown search type: "${type}". Supported types: algolia, fuse, cse, pagefind.`)
+        console.warn(`[FixIt] Unknown search type: "${type}". Supported types: algolia, fuse, minisearch, cse, pagefind.`)
         return {
           async search() {
             return []
@@ -203,11 +206,17 @@ export class SearchModule implements SearchService {
   /**
    * Load the libraries listed in `search.scripts` (if any) and set up autocomplete,
    * once. With scripts, this runs when search first opens, or earlier when the
-   * pointer or focus reaches a search button. Without, it runs at init.
+   * pointer or focus reaches a search button, and the engine's index follows right after,
+   * so it's ready sooner. Without, it runs at init.
    */
   #prepare(): Promise<void> {
-    this.#ready ??= Promise.all((this.#core.config.search?.scripts ?? []).map(loadScript))
-      .then(() => this.#initAutosearch())
+    const scripts = this.#core.config.search?.scripts ?? []
+    this.#ready ??= Promise.all(scripts.map(loadScript))
+      .then(() => {
+        this.#initAutosearch()
+        if (scripts.length)
+          this.#engine?.preload?.().catch((error: Error) => console.error(error))
+      })
       .catch((error: Error) => {
         // Let the next open try again, e.g. once the connection is back.
         this.#ready = undefined

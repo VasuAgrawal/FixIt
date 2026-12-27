@@ -31,7 +31,7 @@
   {{- $search := .Site.Params.search -}}
   {{- $source := $cdn.autocompleteJS | default "lib/autocomplete-js/index.production.js" -}}
   {{- $autocompleteScript := dict "Source" $source "Fingerprint" $fingerprint "Defer" true -}}
-  {{- if ne $search.type "fuse" -}}
+  {{- if not (in (slice "fuse" "minisearch") $search.type) -}}
     {{- $autocompleteScript | dict "Page" . "Data" | partial "store/script.html" -}}
   {{- end -}}
   {{- $placeholder := $search.placeholder | default (T "assets.searchPlaceholder") -}}
@@ -40,16 +40,16 @@
     {{- $source := $cdn.algoliasearchJS | default "lib/algoliasearch/browser.umd.js" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
     {{- $config = dict "type" "algolia" "algoliaIndex" $search.algolia.index "algoliaAppID" $search.algolia.app_id "algoliaSearchKey" $search.algolia.search_key | dict "search" | merge $config -}}
-  {{- else if eq $search.type "fuse" -}}
+  {{- else if in (slice "fuse" "minisearch") $search.type -}}
     {{- with .Site.Home.OutputFormats.Get "search" -}}
-      {{- $config = dict "type" "fuse" "fuseIndexURL" .RelPermalink | dict "search" | merge $config -}}
+      {{- $config = dict "type" $search.type (cond (eq $search.type "fuse") "fuseIndexURL" "indexURL") .RelPermalink | dict "search" | merge $config -}}
     {{- end -}}
     {{- /*
-      Fuse search loads its two libraries the first time search opens, not with every
+      Fuse and MiniSearch load their two libraries the first time search opens, not with every
       page: the search module gets their URLs instead of script tags.
     */ -}}
     {{- $lazyScripts := slice -}}
-    {{- range $entry := slice $autocompleteScript (dict "Source" "js/lib/fuse.ts" "Build" true "Fingerprint" $fingerprint) -}}
+    {{- range $entry := slice $autocompleteScript (dict "Source" (printf "js/lib/%s.ts" $search.type) "Build" true "Fingerprint" $fingerprint) -}}
       {{- $script := dict "src" $entry.Source -}}
       {{- if not (urls.Parse $entry.Source).Host -}}
         {{- with resources.Get $entry.Source -}}
@@ -60,7 +60,9 @@
       {{- $lazyScripts = $lazyScripts | append $script -}}
     {{- end -}}
     {{- $config = dict "scripts" $lazyScripts | dict "search" | merge $config -}}
-    {{- $config = dict "isCaseSensitive" $search.fuse.is_case_sensitive "minMatchCharLength" $search.fuse.min_match_char_length "findAllMatches" $search.fuse.find_all_matches "location" $search.fuse.location "threshold" $search.fuse.threshold "distance" $search.fuse.distance "ignoreLocation" $search.fuse.ignore_location "useExtendedSearch" $search.fuse.use_extended_search "ignoreFieldNorm" $search.fuse.ignore_field_norm | dict "search" | merge $config -}}
+    {{- if eq $search.type "fuse" -}}
+      {{- $config = dict "isCaseSensitive" $search.fuse.is_case_sensitive "minMatchCharLength" $search.fuse.min_match_char_length "findAllMatches" $search.fuse.find_all_matches "location" $search.fuse.location "threshold" $search.fuse.threshold "distance" $search.fuse.distance "ignoreLocation" $search.fuse.ignore_location "useExtendedSearch" $search.fuse.use_extended_search "ignoreFieldNorm" $search.fuse.ignore_field_norm | dict "search" | merge $config -}}
+    {{- end -}}
   {{- else if eq $search.type "pagefind" -}}
     {{- $config = dict "type" "pagefind" | dict "search" | merge $config -}}
     {{- $pagefind := $search.pagefind | default dict -}}
