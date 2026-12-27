@@ -18,7 +18,9 @@
     {{- if ne .Summary.Type "auto" -}}
       {{- $summary = .Summary.Text -}}
     {{- else -}}
-      {{- range findRE `(?s)<p(?:\s[^>]*)?>.*?</p>` .Content -}}
+      {{- /* An Obsidian embed is an image too, so convert those before looking for text */ -}}
+      {{- $content := partial "function/wiki-links.html" (dict "Page" $ "Content" .Content) -}}
+      {{- range findRE `(?s)<p(?:\s[^>]*)?>.*?</p>` $content -}}
         {{- $paragraph := . | replaceRE `(?s)<figure.*?</figure>` "" -}}
         {{- if $paragraph | plainify | strings.TrimSpace -}}
           {{- $summary = $paragraph -}}
@@ -28,5 +30,5 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $summary = $summary | safeHTML -}}
+{{- $summary = partial "function/wiki-links.html" (dict "Page" . "Content" $summary) | safeHTML -}}
 {{- return $summary -}}

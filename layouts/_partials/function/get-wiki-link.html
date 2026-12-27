@@ -1,0 +1,37 @@
+{{- /*
+  Work out where an Obsidian wiki link goes: `[[note]]`, `[[folder/note]]`,
+  `[[note#Heading]]`, `[[#Heading]]`, each with an optional `|label`.
+
+  Without a label, the link reads as the note's title, followed by the heading if it
+  names one. Obsidian shows the note's file name there, which isn't meant for readers.
+
+  @param {Page} .Page - The page the link is in
+  @param {String} .Link - What's between the brackets, as plain text
+  @return {Map|Boolean} The target Page, its Fragment and the Label, or false if the
+    link doesn't match exactly one page
+*/ -}}
+{{- $result := false -}}
+{{- /* In a table, Obsidian escapes the `|` before the label */ -}}
+{{- $parts := split (replace .Link `\|` "|") "|" -}}
+{{- $target := split (index $parts 0) "#" -}}
+{{- $note := index $target 0 | strings.TrimSpace -}}
+{{- /* `[[note#Heading#Subheading]]` goes to the last heading */ -}}
+{{- $heading := "" -}}
+{{- if gt (len $target) 1 -}}
+  {{- $heading = index (last 1 $target) 0 | strings.TrimSpace -}}
+{{- end -}}
+{{- $label := delimit (after 1 $parts) "|" | strings.TrimSpace -}}
+{{- $page := false -}}
+{{- if $note -}}
+  {{- $page = partial "function/get-note-page.html" (dict "Page" .Page "Path" (printf "%s.md" (strings.TrimSuffix ".md" $note))) -}}
+{{- else if $heading -}}
+  {{- $page = .Page -}}
+{{- end -}}
+{{- if $page -}}
+  {{- if not $label -}}
+    {{- $title := cond ($page.Param "capitalize_titles") (title $page.LinkTitle) $page.LinkTitle -}}
+    {{- $label = cond (eq $note "") $heading (delimit (slice $title $heading | complement (slice "")) " > ") -}}
+  {{- end -}}
+  {{- $result = dict "Page" $page "Fragment" (anchorize $heading) "Label" $label -}}
+{{- end -}}
+{{- return $result -}}

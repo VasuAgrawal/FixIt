@@ -1,0 +1,145 @@
+{{- /*
+  Turn Obsidian's wiki links, like `[[other-post]]` or `[[other-post|this post]]`, into
+  links to those posts (see get-wiki-link.html), and embeds of images, like
+  `![[static/photo.jpg|alt text]]`, into images (see get-embed-image.html). Hugo's Markdown
+  parser has no hook for them, so this works on the rendered HTML, or on the source for a
+  post's Markdown copy. Code stays as written. So does a link that doesn't match exactly one
+  page, or an embed that isn't an image, with a warning during the build, like
+  render-link.html gives for a link to a missing .md file.
+
+  The Markdown copy only knows code by its backticks or fence, so a wiki link in an
+  indented code block is converted there.
+
+  @param {Page} .Page - The page the content belongs to
+  @param {String} .Content - The rendered HTML, or Markdown source
+  @param {Boolean} [.Markdown] - Whether the content is Markdown source. The links then go
+    to the posts' Markdown copies, by full URL, or to the page if it has no copy
+  @param {Boolean} [.TextOnly] - Leave just the label, for text that's already inside a
+    link, like an entry in the table of contents
+  @return {String} The content with wiki links converted
+*/ -}}
+{{- $page := .Page -}}
+{{- $markdown := .Markdown -}}
+{{- $textOnly := .TextOnly -}}
+{{- $rest := string .Content -}}
+{{- if not (strings.Contains $rest "[[") -}}
+  {{- return .Content -}}
+{{- end -}}
+{{- /* A label can have simple formatting, but other tags mean it's something else, like math */ -}}
+{{- $wikiLink := `!?\[\[(?:[^\[\]<\n]|</?(?:em|strong|del|ins|code|kbd|mark|sub|sup)>)+\]\]` -}}
+{{- $embed := `!\[\[[^\[\]\n]+\]\]` -}}
+{{- /* Left alone */ -}}
+{{- $code := `<pre\b.*?</pre>|<code\b.*?</code>|<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<math\b.*?</math>|<!--.*?-->` -}}
+{{- /*
+  Other links, and HTML tags with a wiki link in an attribute, like an image's title. Those
+  get the wiki link's text, not a link.
+*/ -}}
+{{- $textPlaces := `<a\b.*?</a>|<[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>` -}}
+{{- $pattern := printf `(?s)%s|%s|%s|%s` $code $textPlaces $embed $wikiLink -}}
+{{- if $markdown -}}
+  {{- $wikiLink = `!?\[\[[^\[\]\n]+\]\]` -}}
+  {{- $code = "```.*?```|~~~.*?~~~|``.*?``|`(?:[^`\n]|\n[^`\n])*`|<script\\b.*?</script>|<!--.*?-->" -}}
+  {{- $pattern = printf `(?s)%s|%s` $code $wikiLink -}}
+{{- end -}}
+{{- /*
+  Walk through the matches in order, moving finished text from $rest to $done. That way a
+  link is replaced where it was found, not where the same text appears in code.
+*/ -}}
+{{- $done := "" -}}
+{{- $hasEmbeds := false -}}
+{{- range findRE $pattern $rest -}}
+  {{- $match := . -}}
+  {{- if not (strings.Contains $match "[[") -}}
+    {{- continue -}}
+  {{- end -}}
+  {{- $output := $match -}}
+  {{- $isLink := hasPrefix $match "[[" -}}
+  {{- if hasPrefix $match "![[" -}}
+    {{- $plain := $match | strings.TrimPrefix "![[" | strings.TrimSuffix "]]" -}}
+    {{- if not $markdown -}}
+      {{- $plain = $plain | plainify | htmlUnescape | replaceRE `[‘’]` "'" -}}
+    {{- end -}}
+    {{- with partial "function/get-embed-image.html" (dict "Page" $page "Link" $plain) -}}
+      {{- $image := printf "![%s](%s)" .Alt .Src -}}
+      {{- if $markdown -}}
+        {{- $output = $image -}}
+      {{- else if $textOnly -}}
+        {{- $output = .Alt | htmlEscape -}}
+      {{- else -}}
+        {{- /*
+          Render it as a Markdown image, so it goes through render-image.html like any other.
+          The alt text goes in afterwards, because it's already rendered.
+        */ -}}
+        {{- $hasEmbeds = true -}}
+        {{- $output = $page.RenderString (printf "![%s](%s)" (cond (eq .Alt "") "" "EMBEDALTTEXT") .Src) -}}
+        {{- $output = replace $output "EMBEDALTTEXT" (.Alt | htmlEscape) -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "%s embeds %q, which isn't an image this site can find" $page.Path $plain -}}
+    {{- end -}}
+  {{- else if $isLink | or (and (not $markdown) (not (findRE (printf `(?s)^(?:%s)$` $code) $match))) -}}
+    {{- range findRE $wikiLink $match | uniq -}}
+      {{- $found := . -}}
+      {{- if hasPrefix . "!" -}}
+        {{- /* An embed inside a link or an attribute, like a heading's entry in the table of contents */ -}}
+        {{- $plain := . | strings.TrimPrefix "![[" | strings.TrimSuffix "]]" | htmlUnescape -}}
+        {{- with partial "function/get-embed-image.html" (dict "Page" $page "Link" $plain) -}}
+          {{- $output = replace $output $found (.Alt | htmlEscape) -}}
+        {{- end -}}
+        {{- continue -}}
+      {{- end -}}
+      {{- $link := . | strings.TrimPrefix "[[" | strings.TrimSuffix "]]" -}}
+      {{- $plain := $link -}}
+      {{- if not $markdown -}}
+        {{- /* The parser turns straight quotes into curly ones, and file names have straight ones */ -}}
+        {{- $plain = $link | plainify | htmlUnescape | replaceRE `[‘’]` "'" -}}
+      {{- end -}}
+      {{- with partial "function/get-wiki-link.html" (dict "Page" $page "Link" $plain) -}}
+        {{- $text := .Label -}}
+        {{- if not $markdown -}}
+          {{- $text = $text | htmlEscape -}}
+          {{- /* Keep the label's formatting */ -}}
+          {{- with and $isLink (delimit (after 1 (split $link "|")) "|" | strings.TrimSpace) -}}
+            {{- $text = . -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $isLink | and (not $textOnly) -}}
+          {{- $destination := .Page.RelPermalink -}}
+          {{- if $markdown -}}
+            {{- $destination = .Page.Permalink -}}
+            {{- with .Page.OutputFormats.Get "markdown" -}}
+              {{- $destination = .Permalink -}}
+            {{- end -}}
+          {{- end -}}
+          {{- with .Fragment -}}
+            {{- $destination = printf "%s#%s" $destination . -}}
+          {{- end -}}
+          {{- if $markdown -}}
+            {{- $text = printf "[%s](%s)" $text $destination -}}
+          {{- else -}}
+            {{- $text = partial "plugin/link.html" (dict "Destination" $destination "Content" $text "Page" $page) | strings.TrimSpace -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $output = replace $output (printf "[[%s]]" $link) $text -}}
+      {{- else -}}
+        {{- warnf "%s links %q, which doesn't match exactly one page" $page.Path $plain -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $parts := split $rest $match -}}
+  {{- $done = printf "%s%s%s" $done (index $parts 0) $output -}}
+  {{- $rest = delimit (after 1 $parts) $match -}}
+{{- end -}}
+{{- $done = printf "%s%s" $done $rest -}}
+{{- if $hasEmbeds -}}
+  {{- /*
+    Only the first image on a page should load right away (see render-image.html). Each embed
+    is the first image of its own render, so set the rest back to lazy.
+  */ -}}
+  {{- $eager := `loading="eager"` -}}
+  {{- $parts := split $done $eager -}}
+  {{- if gt (len $parts) 2 -}}
+    {{- $done = printf "%s%s%s" (index $parts 0) $eager (delimit (after 1 $parts) `loading="lazy"`) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $done -}}

@@ -1,0 +1,38 @@
+{{- /*
+  Work out which image an Obsidian embed shows: `![[static/photo.jpg]]` or
+  `![[static/photo.jpg|alt text]]`. Obsidian also takes a size at the end, like `|300` or
+  `|300x200`. That's dropped, because images here fill the column.
+
+  @param {Page} .Page - The page the embed is in
+  @param {String} .Link - What's between the brackets, as plain text
+  @return {Map|Boolean} The image's Src, the way a Markdown image would name it, and its
+    Alt text, or false if there's no such image
+*/ -}}
+{{- $result := false -}}
+{{- /* In a table, Obsidian escapes the `|` */ -}}
+{{- $parts := split (replace .Link `\|` "|") "|" -}}
+{{- /* Files in any `static/` folder are served from the site root (see render-image.html) */ -}}
+{{- $name := index $parts 0 | strings.TrimSpace | replaceRE `^(?:.*/)?static/|^/` "" -}}
+{{- $alt := after 1 $parts -}}
+{{- if and $alt (findRE `^\s*\d+(?:x\d+)?\s*$` (index (last 1 $alt) 0)) -}}
+  {{- $alt = first (sub (len $alt) 1) $alt -}}
+{{- end -}}
+{{- $src := $name -}}
+{{- $image := .Page.Resources.Get $name -}}
+{{- if not $image -}}
+  {{- $src = printf "static/%s" $name -}}
+  {{- $image = resources.Get $name -}}
+{{- end -}}
+{{- with $image -}}
+  {{- if eq .ResourceType "image" -}}
+    {{- /* Characters that mean something in a URL */ -}}
+    {{- $src = replace $src "%" "%25" -}}
+    {{- $src = replace $src " " "%20" -}}
+    {{- $src = replace $src "#" "%23" -}}
+    {{- $src = replace $src "?" "%3F" -}}
+    {{- $src = replace $src "(" "%28" -}}
+    {{- $src = replace $src ")" "%29" -}}
+    {{- $result = dict "Src" $src "Alt" (delimit $alt "|" | strings.TrimSpace) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

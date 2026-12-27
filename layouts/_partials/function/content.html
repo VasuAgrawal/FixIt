@@ -1,10 +1,13 @@
 {{- /*
   Content processing pipeline partial.
 
-  Applies a chain of content transformations: ruby annotations, fractions,
+  Applies a chain of content transformations: wiki links, ruby annotations, fractions,
   Font Awesome icons, task lists, marked text, color preview, and HTML escaping.
 
   @param {String} .Content - The raw HTML content
+  @param {Page} [.Page] - The page the content belongs to, needed for wiki links and
+    clickable task lists
+  @param {Boolean} [.TextOnly] - Turn wiki links into plain text instead of links
   @param {Boolean} [.Ruby] - Whether to process ruby annotations
   @param {Boolean} [.Fraction] - Whether to process fraction syntax
   @param {Boolean} [.Fontawesome] - Whether to process Font Awesome shortcodes
@@ -15,6 +18,10 @@
 
 {{- if not $content -}}
   {{- return $content -}}
+{{- end -}}
+
+{{- with .Page -}}
+  {{- $content = partial "function/wiki-links.html" (dict "Page" . "Content" $content "TextOnly" $.TextOnly) -}}
 {{- end -}}
 
 {{- if .Ruby -}}

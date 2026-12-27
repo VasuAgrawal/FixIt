@@ -57,10 +57,10 @@
       {{- end }}
       {{- if $fullText }}
       <description>
-        {{- dict "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") "FeaturedImage" $cover.URL | partial "function/xml-content.html" -}}
+        {{- dict "Page" . "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") "FeaturedImage" $cover.URL | partial "function/xml-content.html" -}}
       </description>
       {{- else }}
-      <description>{{ (.Summary | default .Description | default .Title) | transform.XMLEscape | safeHTML }}</description>
+      <description>{{ partial "function/wiki-links.html" (dict "Page" . "Content" (.Summary | default .Description | default .Title)) | transform.XMLEscape | safeHTML }}</description>
       {{- end }}
     </item>
     {{- end }}

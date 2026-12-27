@@ -15,7 +15,7 @@
     </div>
 
     {{- /* Content */ -}}
-    {{- $content := dict "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
+    {{- $content := dict "Page" . "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
     <div class="content" id="content"{{ if $pagefindEnabled }} data-pagefind-body{{ end }}>
       {{- if not .Params.password -}}
         {{- $content -}}

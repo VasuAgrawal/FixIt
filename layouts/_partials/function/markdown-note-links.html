@@ -1,5 +1,6 @@
 {{- /*
-  Point a post's links to other notes (see get-note-page.html) at those notes'
+  Turn a post's wiki links, like `[[other-post]]`, into Markdown links, and
+  point its links to other notes (see get-note-page.html) at those notes'
   Markdown copies, by full URL, and turn a heading's text into its id. A note with
   no Markdown copy, like a publication, gets its page's URL. page.md uses this for
   each post's Markdown copy, where a relative `other-post.md` leads nowhere. A link
@@ -14,7 +15,7 @@
   @return {String} The source, with those links rewritten
 */ -}}
 {{- $page := .Page -}}
-{{- $content := .Content -}}
+{{- $content := partial "function/wiki-links.html" (dict "Page" .Page "Content" .Content "Markdown" true) -}}
 {{- /*
   A link destination ending in .md, with an optional #fragment, bare or in angle
   brackets: `](other-post.md#Setup%20(Windows))`, `](<other post.md>)` or

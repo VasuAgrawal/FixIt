@@ -11,7 +11,8 @@
 */ -}}
 {{- $sources := .Params.images | default slice -}}
 {{- /* Search the rendered post, so an image in a code block doesn't count. */ -}}
-{{- range findRESubmatch `<img\s[^>]*?\bsrc=["']([^"']+)["']` .Content -}}
+{{- $content := partial "function/wiki-links.html" (dict "Page" . "Content" .Content) -}}
+{{- range findRESubmatch `<img\s[^>]*?\bsrc=["']([^"']+)["']` $content -}}
   {{- /* An image next to the post's Markdown file is listed under its name alone. */ -}}
   {{- $sources = $sources | append (index . 1 | htmlUnescape | strings.TrimPrefix $.RelPermalink) -}}
 {{- end -}}

@@ -43,7 +43,7 @@
       {{- if .Content -}}
         <div class="single">
           <div class="content" id="content">
-            {{- dict "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
+            {{- dict "Page" . "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
           </div>
         </div>
       {{- end -}}
