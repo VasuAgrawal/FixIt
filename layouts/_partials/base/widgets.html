@@ -164,8 +164,10 @@
   {{- /* Custom widgets */ -}}
   {{- block "custom-widgets" . }}{{ end -}}
 
+  {{- if ne .Site.Params.noscript_warning false }}
   <noscript>
     <div class="noscript-warning bg-danger text-white text-base font-bold fixed text-center inset-x-0 bottom-0 w-full z-fixed">{{ T "baseof.noscript" }}</div>
   </noscript>
+  {{- end }}
 </div>
 {{- /* EOF */ -}}

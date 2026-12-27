@@ -42,6 +42,7 @@ export interface CodeService {
   initCodeWrapper: () => void
   initCodeTabs: () => void
   initDiagramCopyBtn: () => void
+  initCiteBtn: () => void
 }
 
 // ─── TocService ───

@@ -217,6 +217,13 @@
   </a>
 {{ end -}}
 
+{{- /* 029: Cite. Copies the BibTeX entry in the box under these buttons (single/footer.html). */ -}}
+{{- if $share.Cite -}}
+  <button type="button" class="cite-btn" title="{{ T `single.copyCitation` }}" data-copied-text="{{ T `assets.copiedText` }}">
+    {{- dict "Class" "fa-solid fa-quote-right" | partial "plugin/icon.html" -}}
+  </button>
+{{ end -}}
+
 {{- /* 028: Print */ -}}
 {{- if $share.Print -}}
   <button type="button" onclick="window.print()" title="{{ T `single.print` }}">

@@ -1,12 +1,12 @@
 {{- /*
-  Archive meta block: total word count + RSS link.
+  Archive meta block: total word count + RSS link. `archive_totals = false` leaves out the count.
 
   @param {Map} . - dict "Page" (context) and "Pages" (page collection)
 */ -}}
 {{- $page := .Page -}}
 {{- $pages := .Pages -}}
 <div class="archive-meta">
-  {{- with (partial "function/total-word-count.html" $pages) -}}
+  {{- with and (ne site.Params.archive_totals false) (partial "function/total-word-count.html" $pages) -}}
     {{- $humanizedNum := . -}}
     {{- if ge $humanizedNum 1000 -}}
       {{- $humanizedNum = printf "%.2fK" (div $humanizedNum 1000.0) -}}

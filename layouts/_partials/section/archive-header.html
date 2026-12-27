@@ -1,19 +1,22 @@
 {{- /*
-  Generic archive header: icon + count + title.
+  Generic archive header: icon + count + title. `archive_totals = false` leaves out the count.
 
   @param {Map} . - dict "Pages", "Title", optional "Icon"
 */ -}}
 {{- $pages := .Pages -}}
+{{- $showCount := ne site.Params.archive_totals false -}}
 <div class="archive-header">
-  <h1 class="archive-title animate__animated animate__pulse animate__faster">
+  <h1 class="archive-title">
     {{- with .Icon -}}
-      {{- dict "Class" . | partial "plugin/icon.html" -}}
+      {{- dict "Class" (cond $showCount . (printf "%v me-2" .)) | partial "plugin/icon.html" -}}
     {{- end -}}
-    {{- /*
-      CSS draws the count from data-count, so the heading's text, which search
-      engines and screen readers read, is just the title.
-    */ -}}
-    <sup class="archive-count me-1" data-count="{{ len $pages }}" aria-hidden="true"></sup>
+    {{- if $showCount -}}
+      {{- /*
+        CSS draws the count from data-count, so the heading's text, which search
+        engines and screen readers read, is just the title.
+      */ -}}
+      <sup class="archive-count me-1" data-count="{{ len $pages }}" aria-hidden="true"></sup>
+    {{- end -}}
     {{- .Title }}
   </h1>
 </div>

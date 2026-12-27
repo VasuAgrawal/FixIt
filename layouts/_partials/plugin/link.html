@@ -118,7 +118,7 @@
   {{- $isExternal = not (strings.HasPrefix .Destination site.BaseURL) -}}
 {{- end -}}
 {{- if $isExternal -}}
-  {{- $rel = add $rel " external nofollow" -}}
+  {{- $rel = add $rel (cond (ne $config.nofollow false) " external nofollow" " external") -}}
   {{- if $noreferrer -}}
     {{- $rel = add $rel " noopener noreferrer" -}}
   {{- end -}}

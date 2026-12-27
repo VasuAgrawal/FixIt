@@ -1,0 +1,16 @@
+{{- /*
+  Link to the commit that last changed a post.
+  The tooltip is the commit subject alone. The full message, author and dates are on the
+  commit page the link opens, and leaving them out keeps the author's email address out of
+  each post's HTML.
+  @param {Page} .Page
+  @param {String} .Repo - URL of the Git repository
+*/ -}}
+{{- $gitRepo := .Repo -}}
+{{- $rel := cond (ne site.Params.link.nofollow false) "external nofollow" "external" -}}
+{{- with .Page.GitInfo -}}
+  <a class="git-hash" href="{{ printf `%v/commit/%v` $gitRepo .Hash }}" rel="{{ $rel }} noopener noreferrer" target="_blank" title="{{ .Subject }}">
+    {{- dict "Class" "fa-solid fa-hashtag" | partial "plugin/icon.html" -}}
+    {{- .AbbreviatedHash -}}
+  </a>
+{{- end -}}

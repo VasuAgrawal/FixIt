@@ -435,4 +435,20 @@ export class CodeModule implements CodeService {
     })
     stagingDOM.destroy()
   }
+
+  /** Attach copy behaviour to the citation button beside a post's share buttons. */
+  initCiteBtn() {
+    const $btn = document.querySelector<HTMLElement>('.cite-btn:not([data-init])')
+    const $code = document.querySelector<HTMLElement>('.post-cite pre.chroma')
+    if (!$btn || !$code)
+      return
+    $btn.dataset.init = 'true'
+    $btn.addEventListener('click', () => {
+      copyText($code.textContent!.trim()).then(() => {
+        flashCopiedTooltip($btn)
+      }, () => {
+        console.error('Clipboard write failed!', 'Your browser does not support clipboard API!')
+      })
+    }, false)
+  }
 }

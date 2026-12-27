@@ -136,6 +136,7 @@ export class ContentModule implements ContentService {
     this.#code.initCodeWrapper()
     this.#code.initCodeTabs()
     this.#code.initDiagramCopyBtn()
+    this.#code.initCiteBtn()
     this.initTooltip()
     this.initFootnotes()
     this.initLinkGuardDialog(target)

@@ -1,0 +1,16 @@
+{{- /*
+  Adds a note for screen readers to each external link: "here (example.com, opens in a new tab)".
+
+  Screen readers can list a page's links without the text around them, where "here" says nothing.
+  Search engines read the note as part of the link's text too. It's added as the post's page is
+  put together, not in render-link.html, to keep it out of feeds, the search index and summaries.
+
+  @param {String} . - The post's HTML
+  @return {template.HTML}
+*/ -}}
+{{- $note := T "single.opensInNewTab" | default "opens in a new tab" -}}
+{{- $content := . | replaceRE
+  `(<a href="https?://(?:www\.)?([^/"?#]+)[^"]*"[^>]* target="_blank"[^>]*>[\s\S]*?)</a>`
+  (printf `$1<span class="sr-only link-note"> ($2, %s)</span></a>` $note)
+  | safeHTML -}}
+{{- return $content -}}

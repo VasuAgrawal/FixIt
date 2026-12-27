@@ -1,4 +1,4 @@
-{{- $title := title (.Params.Title | default ((T .Section) | default .Section | dict "Some" | T "allSome")) -}}
+{{- $title := title (or (and .File .Title) ((T .Section) | default .Section | dict "Some" | T "allSome")) -}}
 {{- if .Site.Params.with_site_title -}}
   {{- $title = printf "%s %s %s" $title .Site.Params.title_delimiter .Site.Title -}}
 {{- end -}}

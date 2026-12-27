@@ -104,10 +104,26 @@
           }
         }
 
+        // The quote mark fills less of its box than the other icons
+        .cite-btn i {
+          font-size: 1.2em;
+        }
+
         @include media('print') {
           display: none !important;
         }
       }
+    }
+  }
+
+  .post-cite {
+    padding-block: 0.3rem;
+    font-size: 0.8rem;
+
+    summary {
+      width: fit-content;
+      line-height: 1.5rem;
+      cursor: pointer;
     }
   }
 

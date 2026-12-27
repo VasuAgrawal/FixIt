@@ -12,12 +12,15 @@
   {{- if eq $taxonomies "authors" -}}
     {{- $count = len (partial "function/author-terms.html" .) -}}
   {{- end -}}
+  {{- $showCount := ne .Site.Params.archive_totals false -}}
   <div class="page archive">
     {{- /* Title */ -}}
-    <h1 class="archive-title animate__animated animate__pulse animate__faster">
-      {{- dict "Class" $icon | partial "plugin/icon.html" -}}
-      {{- /* The count is drawn by CSS, as in section/archive-header.html. */ -}}
-      <sup class="archive-count me-1" data-count="{{ $count }}" aria-hidden="true"></sup>
+    <h1 class="archive-title">
+      {{- dict "Class" (cond $showCount $icon (printf "%v me-2" $icon)) | partial "plugin/icon.html" -}}
+      {{- if $showCount -}}
+        {{- /* The count is drawn by CSS, as in section/archive-header.html. */ -}}
+        <sup class="archive-count me-1" data-count="{{ $count }}" aria-hidden="true"></sup>
+      {{- end -}}
       {{- .Params.Title | default (T $taxonomies) | default $taxonomies | dict "Some" | T "allSome" -}}
     </h1>
     {{- /* Render taxonomy cards: prefer a layout named after the plural (e.g. tags.html, authors.html), else the generic cards. */ -}}

@@ -533,6 +533,11 @@ index_with_subtitle = false
 enable_translation_merge = false
 # Whether to enable tooltip replacement for elements with title attribute, such as footnote references.
 tooltip = true
+# Whether to show the number of posts and their total word count at the top of the archives,
+# section, taxonomy and term pages.
+archive_totals = true
+# Whether to show a banner asking visitors with JavaScript off to turn it on.
+noscript_warning = true
 # Whether to generate author archive pages at `/authors/<name>/`.
 # IMPORTANT: Keep this in sync with `author = "authors"` in [taxonomies] below —
 # enable or disable both together, otherwise the build will fail.
@@ -598,8 +603,17 @@ page_style = "normal"
 # Auto bookmark support.
 # If true, save the reading progress when closing the page.
 auto_bookmark = false
+# Whether to show the author under the post's title, on its page and in post lists.
+show_author = true
 # Whether to show the last modified time.
 show_lastmod = true
+# How a post shows its dates. Available values: ["icons", "text"].
+# "icons" puts both dates under the title, and the last update in the post's footer as well.
+# "text" writes "Published on ... (4 years ago) · Updated on ... (1 day ago)" under the title, and
+# nothing in the footer. The reader's browser works out the ages.
+post_dates = "icons"
+# Whether to show the "Back | Home" links at the end of a post.
+back_home_links = true
 # Whether to enable word count.
 word_count = true
 # Whether to enable reading time.
@@ -644,6 +658,12 @@ avatar = ""
 [params.link]
 # Whether to add external icon for external links automatically.
 external_icon = true
+# Whether to add rel="nofollow" to external links, which asks search engines not to count them
+# as a recommendation of the site they lead to.
+nofollow = true
+# Whether to tell screen readers where a post's external links lead and that they open in a new
+# tab, like "here (example.com, opens in a new tab)". The note isn't visible.
+screen_reader_note = false
 
 # External link guard configuration.
 [params.link.guard]
@@ -1091,6 +1111,8 @@ Bluesky = false
 Email = false
 # Whether to show a button that prints the post.
 Print = false
+# Whether to show a button that copies a BibTeX citation, and a "Cite this post" box with it.
+Cite = false
 
 # Comment configuration.
 [params.comment]

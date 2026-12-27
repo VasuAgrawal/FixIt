@@ -1,0 +1,15 @@
+{{- /*
+  A BibTeX entry for a post. @misc with a url field works in both BibTeX and BibLaTeX.
+  @param {Page} .
+  @return {String}
+*/ -}}
+{{- $names := slice -}}
+{{- range partial "function/get-authors.html" . -}}
+  {{- with .name -}}{{- $names = $names | append . -}}{{- end -}}
+{{- end -}}
+{{- $names = $names | default (slice .Site.Title) -}}
+{{- $year := .PublishDate.Format "2006" -}}
+{{- $key := printf "%s%s-%s" (index (split (index $names 0) " " | last 1) 0 | lower) $year (path.Base .RelPermalink) -}}
+{{- $title := replaceRE `([&%$#_{}])` `\$1` .Title -}}
+{{- return printf "@misc{%s,\n  author = {%s},\n  title  = {{%s}},\n  year   = {%s},\n  month  = %s,\n  url    = {%s}\n}"
+  $key (delimit $names " and ") $title $year (.PublishDate.Format "Jan" | lower) .Permalink -}}

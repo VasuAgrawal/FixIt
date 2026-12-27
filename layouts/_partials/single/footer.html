@@ -49,45 +49,54 @@
     {{- $linkOptions = $linkOptions | append $options -}}
   {{- end -}}
 {{- end -}}
+{{- $commitLink := "" -}}
+{{- if $gitRepo -}}
+  {{- $commitLink = partial "single/commit-link.html" (dict "Page" . "Repo" $gitRepo) -}}
+{{- end -}}
 <div class="post-footer" id="post-footer">
   <div class="post-info">
-    <div class="post-info-line">
-      <div class="post-info-mod">
-        {{- $updateTitle := dict "Date" ("2006-01-02 15:04:05" | .Lastmod.Format) | T "single.updatedOnDate" -}}
-        <span title="{{ $updateTitle }}">
-          {{- with .Lastmod | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
-            {{- dict "Date" . | T "single.updatedOnDate" -}}&nbsp;
-            {{- if $gitRepo -}}
-              {{- with $.GitInfo -}}
-                {{- /*
-                  The tooltip is the commit subject alone. The full message, author and dates are
-                  on the commit page the link opens, and leaving them out keeps the author's email
-                  address out of each post's HTML.
-                */ -}}
-                <a class="git-hash" href="{{ printf `%v/commit/%v` $gitRepo .Hash }}" rel="external nofollow noopener noreferrer" target="_blank" title="{{ .Subject }}">
-                  {{- dict "Class" "fa-solid fa-hashtag" | partial "plugin/icon.html" -}}
-                  {{- .AbbreviatedHash -}}
-                </a>
-              {{- end -}}
+    {{- /* With `post_dates = "text"` the dates are under the title, and the license joins the line below */ -}}
+    {{- $textDates := eq (.Param "post_dates") "text" -}}
+    {{- $license := "" -}}
+    {{- if $textDates | and (not .Params.password) -}}
+      {{- $license = .Param "license" | string -}}
+    {{- end -}}
+    {{- if not $textDates -}}
+      <div class="post-info-line">
+        <div class="post-info-mod">
+          {{- $updateTitle := dict "Date" ("2006-01-02 15:04:05" | .Lastmod.Format) | T "single.updatedOnDate" -}}
+          <span title="{{ $updateTitle }}">
+            {{- with .Lastmod | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
+              {{- dict "Date" . | T "single.updatedOnDate" -}}&nbsp;
+              {{- $commitLink -}}
             {{- end -}}
+          </span>
+        </div>
+        {{- if not .Params.password -}}
+          {{- with (.Param "license") | string -}}
+            <div class="post-info-license">
+              <span>{{ . | safeHTML }}</span>
+            </div>
           {{- end -}}
-        </span>
-      </div>
-      {{- if not .Params.password -}}
-        {{- with (.Param "license") | string -}}
-          <div class="post-info-license">
-            <span>{{ . | safeHTML }}</span>
-          </div>
         {{- end -}}
-      {{- end -}}
-    </div>
+      </div>
+    {{- end -}}
     <div class="post-info-line">
       <div class="post-info-md">
-        {{- range $index, $link := $linkOptions -}}
-          {{- $commonOptions := dict "ExternalIcon" false -}}
+        {{- $items := slice -}}
+        {{- range $linkOptions -}}
+          {{- $items = $items | append (partial "plugin/link.html" (merge . (dict "ExternalIcon" false))) -}}
+        {{- end -}}
+        {{- with $license -}}
+          {{- $items = $items | append (safeHTML .) -}}
+        {{- end -}}
+        {{- if $textDates | and $commitLink -}}
+          {{- $items = $items | append $commitLink -}}
+        {{- end -}}
+        {{- range $index, $item := $items -}}
           <span>
-            {{- partial "plugin/link.html" ($link | merge $commonOptions) -}}
-            {{- if ne (add $index 1) (len $linkOptions) -}}
+            {{- $item -}}
+            {{- if ne (add $index 1) (len $items) -}}
               <span class="separator" aria-hidden="true"></span>
             {{- end -}}
           </span>
@@ -103,35 +112,48 @@
     </div>
   </div>
 
-  <div class="post-info-more">
-    <section class="post-tags">
-      {{- $tagTerms := .GetTerms "tags" -}}
-      {{- if $tagTerms -}}
-        {{- dict "Class" "fa-solid fa-tags me-1" | partial "plugin/icon.html" -}}
-        {{- range $tagTerms -}}
-          {{- $href := partial "function/escapeurl.html" .RelPermalink -}}
-          {{- $title := printf "%v - %v" (T "tags") .LinkTitle -}}
-          <a href="{{ $href }}" class="post-tag" title="{{ $title }}">{{ .LinkTitle }}</a>
+  {{- $share := dict "Page" . "Key" "share" | partial "function/param.html" | default dict -}}
+  {{- if $share.enable | and $share.Cite | and (not .Params.password) -}}
+    <details class="post-cite print-hidden">
+      <summary>{{ T "single.cite" }}</summary>
+      {{- printf "```bibtex {linenos=false line_nos_toggler=false}\n%s\n```" (partial "function/bibtex.html" .) | .RenderString (dict "display" "block") | replaceRE ` line_nos_toggler="?false"?` "" | safeHTML -}}
+    </details>
+  {{- end -}}
+
+  {{- $tagTerms := .GetTerms "tags" -}}
+  {{- $showActions := ne (.Param "back_home_links") false -}}
+  {{- if $tagTerms | or $showActions -}}
+    <div class="post-info-more">
+      <section class="post-tags">
+        {{- if $tagTerms -}}
+          {{- dict "Class" "fa-solid fa-tags me-1" | partial "plugin/icon.html" -}}
+          {{- range $tagTerms -}}
+            {{- $href := partial "function/escapeurl.html" .RelPermalink -}}
+            {{- $title := printf "%v - %v" (T "tags") .LinkTitle -}}
+            <a href="{{ $href }}" class="post-tag" title="{{ $title }}">{{ .LinkTitle }}</a>
+          {{- end -}}
         {{- end -}}
+      </section>
+      {{- if $showActions -}}
+        <section class="post-actions print-hidden">
+          {{- $relLangURL := relLangURL "" -}}
+          {{- /*
+            Back goes back in history when there is any; otherwise, and for crawlers, the
+            link leads to the post's section.
+          */ -}}
+          {{- $backURL := $relLangURL -}}
+          {{- with .Parent -}}
+            {{- if not .IsHome -}}
+              {{- $backURL = .RelPermalink -}}
+            {{- end -}}
+          {{- end -}}
+          <span><a href="{{ $backURL }}" onclick="if (history.length > 1) { history.back(); return false; }">{{ T "single.back" }}</a></span>
+          <span class="separator" aria-hidden="true"></span>
+          <span><a href="{{ $relLangURL }}">{{ T "single.home" }}</a></span>
+        </section>
       {{- end -}}
-    </section>
-    <section class="post-actions print-hidden">
-      {{- $relLangURL := relLangURL "" -}}
-      {{- /*
-        Back goes back in history when there is any; otherwise, and for crawlers, the
-        link leads to the post's section.
-      */ -}}
-      {{- $backURL := $relLangURL -}}
-      {{- with .Parent -}}
-        {{- if not .IsHome -}}
-          {{- $backURL = .RelPermalink -}}
-        {{- end -}}
-      {{- end -}}
-      <span><a href="{{ $backURL }}" onclick="if (history.length > 1) { history.back(); return false; }">{{ T "single.back" }}</a></span>
-      <span class="separator" aria-hidden="true"></span>
-      <span><a href="{{ $relLangURL }}">{{ T "single.home" }}</a></span>
-    </section>
-  </div>
+    </div>
+  {{- end }}
 
   <div class="post-nav">
     {{- $nav := partial "function/get-post-nav.html" . -}}

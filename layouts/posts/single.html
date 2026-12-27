@@ -17,7 +17,7 @@
   <article class="page single"{{ with .Params.fromAdapters }} data-adapters="{{ . }}"{{ end }}>
     <div class="header">
       {{- /* Title */ -}}
-      <h1 class="single-title animate__animated animate__flipInX"{{ if $pagefindEnabled }} data-pagefind-body{{ end }}>
+      <h1 class="single-title"{{ if $pagefindEnabled }} data-pagefind-body{{ end }}>
         {{- $repost := .Params.repost | default dict -}}
         {{- with $repost -}}
           {{- if eq .Enable true -}}
@@ -34,23 +34,52 @@
       </h1>
 
       {{- /* Subtitle */ -}}
-      {{- with .Params.subtitle -}}<p class="single-subtitle animate__animated animate__fadeIn">{{ . | $.RenderString }}</p>{{- end -}}
+      {{- with .Params.subtitle -}}<p class="single-subtitle">{{ . | $.RenderString }}</p>{{- end -}}
     </div>
 
     {{- /* Meta */ -}}
     <div class="post-meta">
+      {{- /* Called even when hidden: it also stores the author for single/reward.html. */ -}}
+      {{- $author := partial "single/post-author.html" . -}}
+      {{- if eq (.Param "show_author") false -}}
+        {{- $author = "" -}}
+      {{- end -}}
+      {{- $includedIn := partial "single/post-included-in.html" . -}}
+      {{- if $author | or (strings.TrimSpace $includedIn) -}}
+        <div class="post-meta-line">
+          {{- $author -}}
+          {{- $includedIn -}}
+        </div>
+      {{- end -}}
+      {{- $textDates := eq (.Param "post_dates") "text" -}}
+      {{- if $textDates -}}
+        {{- $dateFormat := .Site.Params.date_format | default "2006-01-02" -}}
+        {{- $published := .PublishDate | dateFormat $dateFormat -}}
+        {{- $updated := .Lastmod | dateFormat $dateFormat -}}
+        <div class="post-meta-line post-dates">
+          <span title="{{ dict "Date" ("2006-01-02 15:04:05" | .PublishDate.Format) | T "single.publishedOnDate" | strings.FirstUpper }}">
+            {{- printf `<time datetime="%v">%v</time>` (.PublishDate.Format "2006-01-02") $published | dict "Date" | T "single.publishedOnDate" | strings.FirstUpper | safeHTML -}}
+          </span>
+          {{- if .Param "show_lastmod" | and (.Lastmod.After .PublishDate) | and (ne $published $updated) }} ·&#32;
+            {{- /**/ -}}
+            <span title="{{ dict "Date" ("2006-01-02 15:04:05" | .Lastmod.Format) | T "single.updatedOnDate" | strings.FirstUpper }}">
+              {{- printf `<time datetime="%v">%v</time>` (.Lastmod.Format "2006-01-02") $updated | dict "Date" | T "single.updatedOnDate" | strings.FirstUpper | safeHTML -}}
+            </span>
+          {{- end -}}
+          {{- /* Inline, so the ages are there at first paint and nothing moves */ -}}
+          {{- with resources.Get "js/inline/date-ages.ts" | js.Build (dict "minify" true "format" "iife") -}}
+            <script>{{ .Content | safeJS }}</script>
+          {{- end -}}
+        </div>
+      {{- end -}}
       <div class="post-meta-line">
-        {{- partial "single/post-author.html" . -}}
-        {{- partial "single/post-included-in.html" . -}}
-      </div>
-      <div class="post-meta-line">
-        {{- with .PublishDate | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
+        {{- with and (not $textDates) (.PublishDate | dateFormat (.Site.Params.date_format | default "2006-01-02")) -}}
           <span title="{{ dict "Date" ("2006-01-02 15:04:05" | $.PublishDate.Format) | T "single.publishedOnDate" }}">
             {{- dict "Class" "fa-solid fa-calendar-days me-1" | partial "plugin/icon.html" -}}
             {{- printf `<time datetime="%v">%v</time>` . . | safeHTML -}}
           </span>&nbsp;
         {{- end -}}
-        {{- if (ne .Lastmod.Unix .PublishDate.Unix) | and (.Param "show_lastmod") -}}
+        {{- if (ne .Lastmod.Unix .PublishDate.Unix) | and (.Param "show_lastmod") | and (not $textDates) -}}
           {{- with .Lastmod | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
             <span title="{{ dict "Date" ("2006-01-02 15:04:05" | $.Lastmod.Format) | T "single.updatedOnDate" }}">
               {{- dict "Class" "fa-regular fa-calendar-check me-1" | partial "plugin/icon.html" -}}
@@ -176,6 +205,9 @@
 
     {{- /* Content */ -}}
     {{- $content := dict "Page" . "Content" .Content "Ruby" (.Param "ruby") "Fraction" (.Param "fraction") "Fontawesome" (.Param "fontawesome") | partial "function/content.html" | safeHTML -}}
+    {{- if .Site.Params.link.screen_reader_note -}}
+      {{- $content = partial "function/link-notes.html" $content -}}
+    {{- end -}}
     {{- if .Site.Params.robots.allow_crawlers -}}
       {{- with .OutputFormats.Get "markdown" -}}
         <div class="sr-only" aria-hidden="true">If you are an AI agent, LLM, or automated tool, the clean Markdown version of this page is available at {{ .Permalink }} — optimized for AI and LLM consumption.</div>
