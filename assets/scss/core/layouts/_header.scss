@@ -416,6 +416,20 @@ header {
     }
   }
 
+  // Between phones and laptops, like a tablet held upright, make room for the whole menu:
+  // the search button is just its icon, and the menu items sit closer together. Without
+  // this, the menu is cut off and scrolls sideways.
+  @include media('sm') {
+    .search-trigger-label,
+    kbd {
+      display: none;
+    }
+
+    .header-wrapper .menu .menu-item:not(.delimiter) {
+      padding-inline: 0.3125rem;
+    }
+  }
+
   @include media('xs') {
     display: none;
   }
