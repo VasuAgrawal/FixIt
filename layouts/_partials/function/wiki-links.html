@@ -1,7 +1,7 @@
 {{- /*
   Turn Obsidian's wiki links, like `[[other-post]]` or `[[other-post|this post]]`, into
   links to those posts (see get-wiki-link.html), and embeds of images, like
-  `![[static/photo.jpg|alt text]]`, into images (see get-embed-image.html). Hugo's Markdown
+  `![[../static/photo.jpg|alt text]]`, into images (see get-embed-image.html). Hugo's Markdown
   parser has no hook for them, so this works on the rendered HTML, or on the source for a
   post's Markdown copy. Code stays as written. So does a link that doesn't match exactly one
   page, or an embed that isn't an image, with a warning during the build, like

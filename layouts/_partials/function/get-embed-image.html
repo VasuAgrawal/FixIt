@@ -1,6 +1,6 @@
 {{- /*
-  Work out which image an Obsidian embed shows: `![[static/photo.jpg]]` or
-  `![[static/photo.jpg|alt text]]`. Obsidian also takes a size at the end, like `|300` or
+  Work out which image an Obsidian embed shows: `![[../static/photo.jpg]]` or
+  `![[../static/photo.jpg|alt text]]`. Obsidian also takes a size at the end, like `|300` or
   `|300x200`. That's dropped, because images here fill the column.
 
   @param {Page} .Page - The page the embed is in
@@ -11,7 +11,7 @@
 {{- $result := false -}}
 {{- /* In a table, Obsidian escapes the `|` */ -}}
 {{- $parts := split (replace .Link `\|` "|") "|" -}}
-{{- /* Files in any `static/` folder are served from the site root (see render-image.html) */ -}}
+{{- /* Images are all in one `static/` folder, so the name is enough (see get-static-path.html) */ -}}
 {{- $name := index $parts 0 | strings.TrimSpace | replaceRE `^(?:.*/)?static/|^/` "" -}}
 {{- $alt := after 1 $parts -}}
 {{- if and $alt (findRE `^\s*\d+(?:x\d+)?\s*$` (index (last 1 $alt) 0)) -}}
@@ -20,8 +20,8 @@
 {{- $src := $name -}}
 {{- $image := .Page.Resources.Get $name -}}
 {{- if not $image -}}
-  {{- $src = printf "static/%s" $name -}}
-  {{- $image = resources.Get $name -}}
+  {{- $src = printf "../static/%s" $name -}}
+  {{- $image = resources.Get (printf "static/%s" $name) -}}
 {{- end -}}
 {{- with $image -}}
   {{- if eq .ResourceType "image" -}}

@@ -7,18 +7,10 @@ A Markdown image has three components: the image description, the image destinat
   ------------  ------------------  ---------
   .Text            .Destination       .Title
 */ -}}
-{{- /*
-  Obsidian pastes images into a `static/` folder next to the note and links them as
-  `static/<file>`. The site lists each of those folders in `staticDir`, so Hugo serves
-  the file from the site root: rewrite the link to `/<file>` so it resolves from any page.
-*/ -}}
-{{- $dest := .Destination -}}
-{{- if hasPrefix $dest "static/" -}}
-  {{- $dest = strings.TrimPrefix "static" $dest -}}
-{{- end -}}
+{{- $dest := partial "function/get-static-path.html" .Destination -}}
 {{- /*
   Responsive copies. When the image is a page resource or a global resource (the site
-  mounts its image folders as assets too), offer WebP copies at 480, 800, 1200 and
+  mounts its image folder as `assets/static`), offer WebP copies at 480, 800, 1200 and
   1600px wide, skipping any width the original doesn't exceed so nothing is upscaled.
   An original under 1600px wide gets one more copy at its own width. GIF, SVG and AVIF
   are left as they are (plugin/image.html skips them too). Needs params.image.optimise.

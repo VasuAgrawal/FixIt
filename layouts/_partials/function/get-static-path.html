@@ -1,0 +1,11 @@
+{{- /*
+  Obsidian pastes images and other files into one `static/` folder beside the note folders,
+  and links them relative to the note, like `../static/photo.jpg`. The site mounts that
+  folder as `assets/static`, so the files a page uses are published under `/static/`. This
+  turns a relative link with a `static/` folder in its path into that URL, like
+  `/static/photo.jpg`. Any other link stays as it is.
+
+  @param {String} . - The link's destination
+  @return {String} The destination to use
+*/ -}}
+{{- return replaceRE `^(?:[^:/?#]+/)*static/` "/static/" . -}}
