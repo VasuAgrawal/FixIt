@@ -284,6 +284,12 @@
   {{- dict "Source" "js/lib/table-sort.ts" "Build" true "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
 {{- end -}}
 
+{{- /* Task lists that readers can tick (set in function/content.html) */ -}}
+{{- if .Store.Get "hasClickableTasks" -}}
+  {{- dict "Source" "js/lib/task-list.ts" "Build" true "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
+  {{- $config = dict "reset" (T "taskList.reset") | dict "taskList" | merge $config -}}
+{{- end -}}
+
 {{- /* Content Decryption */ -}}
 {{- $encryptPartial := .Store.Get "hasEncryptor" -}}
 {{- if .Params.password | or $encryptPartial -}}

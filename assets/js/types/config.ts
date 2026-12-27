@@ -33,6 +33,7 @@ export interface FixItConfig {
   print?: PrintConfig
   postChat?: boolean
   table?: TableConfig
+  taskList?: { reset: string }
 }
 
 export interface EchartsConfig {

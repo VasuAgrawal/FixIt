@@ -37,6 +37,16 @@
 {{- end -}}
 
 {{- $content = partial "function/task-lists.html" $content -}}
+{{- with .Page -}}
+  {{- /*
+    Boxes that readers can tick (js/lib/task-list.ts) don't get the "Unchecked" or
+    "Checked" tooltip, which would go stale.
+  */ -}}
+  {{- if .Param "clickable_tasks" | and (findRE `<li data-task="[ x]">` $content 1) -}}
+    {{- $content = replaceRE `(<li data-task="[ x]">(?:\n<p>)*<i [^>]*></i><span) title="[^"]*"` "$1" $content -}}
+    {{- .Store.Set "hasClickableTasks" true -}}
+  {{- end -}}
+{{- end -}}
 {{- $content = partial "function/marked-text.html" $content -}}
 {{- $content = partial "function/color-preview.html" $content -}}
 {{- $content = partial "function/escape.html" $content -}}

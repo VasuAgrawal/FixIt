@@ -291,6 +291,7 @@ x = "Checked"
 "!" = "Important"
 "!x" = "Important Checked"
 "?" = "Question"
+reset = "Reset checkboxes"
 # === Task List ===
 
 # === Admonition ===

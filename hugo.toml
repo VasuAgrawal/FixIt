@@ -587,6 +587,9 @@ ruby = true
 fraction = true
 # Whether to enable the fontawesome extended syntax.
 fontawesome = true
+# Whether readers can tick the boxes in task lists. Their browser remembers the ticks, and
+# a button above the first list resets them.
+clickable_tasks = false
 # License info (HTML format is supported).
 license = '<a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>'
 # Page style.
