@@ -127,11 +127,14 @@
   https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
 */ -}}
 <link rel="canonical" href="{{ .Permalink }}" title="{{ $title }}" />
-{{- with .Prev -}}
-  <link rel="prev" type="text/html" href="{{ .Permalink }}" title="{{ .Title }}" />
-{{- end -}}
-{{- with .Next -}}
-  <link rel="next" type="text/html" href="{{ .Permalink }}" title="{{ .Title }}" />
+{{- if .IsPage -}}
+  {{- $nav := partial "function/get-post-nav.html" . -}}
+  {{- with $nav.Prev -}}
+    <link rel="prev" type="text/html" href="{{ .Permalink }}" title="{{ .Title }}" />
+  {{- end -}}
+  {{- with $nav.Next -}}
+    <link rel="next" type="text/html" href="{{ .Permalink }}" title="{{ .Title }}" />
+  {{- end -}}
 {{- end -}}
 
 {{- /* Alternative output formats (Atom, RSS, manifest etc.) */ -}}

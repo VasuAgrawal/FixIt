@@ -1,0 +1,51 @@
+{{- /*
+  The posts before and after a post, for the links under it (single/footer.html) and the
+  rel="prev" and rel="next" links in its <head> (base/head/index.html).
+
+  By default, posts run through one section of `mainSections` and then into the next, so
+  the newest post of a section is followed by the oldest of another. With
+  `params.navigation.same_section`, they stop at the ends of the post's own section.
+
+  @param {Page} . - The post
+  @return {Map} Prev and Next, each a Page or false. Prev is the older post, unless
+    `params.navigation.reverse` swaps them.
+*/ -}}
+{{- $navigation := .Site.Params.navigation | default dict -}}
+{{- $pages := .Site.Store.Get "mainSectionPages" -}}
+{{- $groupedPages := .Site.Store.Get "mainSectionPagesGrouped" -}}
+{{- if not $groupedPages -}}
+  {{- /*
+    Traverse the section trees of `mainSections` in depth-first order so
+    nested subsections stay contiguous in the navigation.
+  */ -}}
+  {{- $groupedPages = slice -}}
+  {{- range uniq .Site.MainSections -}}
+    {{- with site.GetPage . -}}
+      {{- $groupedPages = $groupedPages | append (partial "function/pages-tree.html" .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /*
+    Append pages outside the traversed trees, e.g. pages whose type,
+    rather than section, is a main section type.
+  */ -}}
+  {{- $groupedPages = $groupedPages | append (complement $groupedPages $pages) -}}
+  {{- .Site.Store.Set "mainSectionPagesGrouped" $groupedPages -}}
+{{- end -}}
+{{- /*
+  The collection is in section tree order, while Hugo's Next returns the
+  page before the given page in the collection and Prev returns the page
+  after it, so map them inversely to make the right link go forward.
+*/ -}}
+{{- $prev := $groupedPages.Next . -}}
+{{- $next := $groupedPages.Prev . -}}
+{{- if $navigation.same_section -}}
+  {{- if $prev -}}{{- if ne $prev.Section .Section -}}{{- $prev = false -}}{{- end -}}{{- end -}}
+  {{- if $next -}}{{- if ne $next.Section .Section -}}{{- $next = false -}}{{- end -}}{{- end -}}
+{{- end -}}
+{{- /* Reverse the next/previous post navigation order */ -}}
+{{- if $navigation.reverse -}}
+  {{- $swap := $prev -}}
+  {{- $prev = $next -}}
+  {{- $next = $swap -}}
+{{- end -}}
+{{- return dict "Prev" $prev "Next" $next -}}

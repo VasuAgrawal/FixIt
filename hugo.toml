@@ -1479,6 +1479,9 @@ capitalize = true
 [params.navigation]
 # Whether to reverse the next/previous post navigation order.
 reverse = false
+# Whether the links stop at the ends of the post's own section, instead of going on into
+# the next one in `mainSections`.
+same_section = false
 
 # Footer configuration.
 [params.footer]
